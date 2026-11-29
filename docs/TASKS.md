@@ -28,7 +28,7 @@ Last Updated: 2026-11-26
 - [ ] **Review `scripts/audit-metadata.js` dry-run output against the real collection before any `--apply`** — PR #55 added the tool (dry-run by default, OMDb comparison, high-confidence-only corrections) but its own test plan left this unchecked: `--apply` was only ever dry-run against local test data because no `OMDB_API_KEY` was configured. Acceptance: a dry run over the ~500-title collection is reviewed by a human, then `--apply` is run (or specific corrections rejected with reasons).
   - Priority: P2
   - Type: Tech debt
-- [ ] **Finish PR #55's remaining priorities** — P6 (mobile Easter eggs) and P7 (polish) were marked in progress on that branch when it merged; confirm what shipped and either close them out or re-scope.
+- [x] **Finish PR #55's remaining priorities** — closed 2026-11-28: the P6 Easter eggs are on main (genre CSS eggs and title-triggered eggs in `public/js/modules/title-eggs.js`, with a touch equivalent of hover in `public/js/modules/selection.js`). P7 (polish) had no defined scope; file specific items if any come up.
   - Priority: P3 (triage)
   - Type: Tech debt
 
