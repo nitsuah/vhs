@@ -194,7 +194,7 @@ document.getElementById('s-test-lookup')?.addEventListener('click', async () => 
     });
     const data = await res.json();
     if (data.error) {
-      resultEl.textContent = `Failed: ${data.reasons ? JSON.stringify(data.reasons) : data.error}`;
+      resultEl.textContent = `Failed: ${data.reasons ? JSON.stringify(data.reasons) : data.message || data.error}`;
       resultEl.style.color = 'var(--red)';
     } else {
       resultEl.textContent = `OK: ${data.year || '?'} · ${data.label || '?'} · IMDB: ${data.imdb_id || 'none'}`;
@@ -426,7 +426,7 @@ document.getElementById('d-ebay')?.addEventListener('click', async () => {
       const qs = new URLSearchParams({ title, year, format });
       const r = await fetch(`/api/valuate?${qs}`);
       const d = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`);
+      if (!r.ok) throw new Error(d.message || d.error || `HTTP ${r.status}`);
       valuation = d;
     } else {
       const r = await fetch(`/api/tapes/${encodeURIComponent(id)}/valuate`, {
@@ -435,7 +435,7 @@ document.getElementById('d-ebay')?.addEventListener('click', async () => {
         body: JSON.stringify({ title, year, format }),
       });
       const d = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`);
+      if (!r.ok) throw new Error(d.message || d.error || `HTTP ${r.status}`);
       valuation = d.valuation;
       const idx = inventory.findIndex(t => t.id === id);
       if (idx >= 0 && d.tape) inventory[idx] = d.tape;
@@ -540,6 +540,7 @@ document.getElementById('d-lookup')?.addEventListener('click', async () => {
       }, 'lookup', null, true);
       showRevPanel();
       toast('Metadata found — added to review queue', 'ok');
+      if (getLastLookupFailure()) toast(getLastLookupFailure(), 'warn', 5000);
     } else {
       toast(getLastLookupFailure() || 'No metadata found for this title', 'warn', 5000);
     }

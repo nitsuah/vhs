@@ -17,6 +17,10 @@ const WORKERS_AI_MODEL = (process.env.WORKERS_AI_VISION_MODEL || '@cf/meta/llama
 // 10,000 neuron free daily allocation is 200 scans. Override with VISION_DAILY_CAP.
 const VISION_DAILY_CAP = Math.max(1, parseInt(process.env.VISION_DAILY_CAP || '200', 10) || 200);
 const NEURONS_PER_SCAN_EST = 40;
+// Per signed-in user, per UTC day, so one account cannot use up the shared
+// scan cap or provider lookup quotas.
+const USER_DAILY_SCAN_CAP = Math.max(1, parseInt(process.env.USER_DAILY_SCAN_CAP || '20', 10) || 20);
+const USER_DAILY_LOOKUP_CAP = Math.max(1, parseInt(process.env.USER_DAILY_LOOKUP_CAP || '200', 10) || 200);
 
 const OMDB_API_KEY = (process.env.OMDB_API_KEY || '').trim();
 
@@ -62,6 +66,8 @@ module.exports = {
   SCAN_PROMPT,
   WORKERS_AI_MODEL,
   VISION_DAILY_CAP,
+  USER_DAILY_SCAN_CAP,
+  USER_DAILY_LOOKUP_CAP,
   NEURONS_PER_SCAN_EST,
   EBAY_CLIENT_ID,
   EBAY_CLIENT_SECRET,

@@ -20,6 +20,8 @@
   "vars": {
     "NODE_ENV": "production",
     "VISION_BACKEND": "workers-ai",
-    "VISION_DAILY_CAP": "200"
+    "VISION_DAILY_CAP": "200",
+    "USER_DAILY_SCAN_CAP": "20",
+    "USER_DAILY_LOOKUP_CAP": "200"
   }
 }

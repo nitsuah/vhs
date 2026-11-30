@@ -234,7 +234,12 @@ async function requestFillProposals() {
           method: 'POST', headers,
           body: JSON.stringify({ tape: requestTape, provider: apiProvider === 'tmdb' ? 'tmdb' : 'omdb', noai: false }),
         });
-        if (!response.ok) { noProposalNotes.push(title + ': request_failed'); continue; }
+        if (!response.ok) {
+          const failure = response.status === 429 ? await response.json().catch(() => null) : null;
+          // Further tapes would be refused too, so stop and say why.
+          if (failure?.error === 'daily_limit') { noProposalNotes.push(failure.message); break; }
+          noProposalNotes.push(title + ': request_failed'); continue;
+        }
         const result = await response.json();
         if (!Array.isArray(result.proposals)) { noProposalNotes.push(title + ': invalid_response'); continue; }
         const card = addProposalCard(tape, result.proposals, result.partialFailures);

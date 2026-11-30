@@ -47,6 +47,7 @@ const {
   tapesDeleteHandler
 } = require('./modules/routes/tapes');
 const { valuatePreviewHandler, valuateTapeHandler } = require('./modules/routes/valuate');
+const { takeLookup } = require('./modules/user-quota');
 const { registerStaticAndProxy } = require('./modules/routes/system');
 const { serverError } = require('./modules/http-errors');
 
@@ -318,6 +319,7 @@ app.post('/api/tapes/:id/valuate', valuateLimiter, requireAuth, valuateTapeHandl
 app.get('/api/lookup/barcode/:code', defaultLimiter, requireAuth, async (req, res) => {
   const code = req.params.code.trim().replace(/\s/g, '');
   if (!code) return res.status(400).json({ error: 'code required' });
+  if (!(await takeLookup(req, res))) return;
   const omdbKey = (req.headers['x-omdb-key'] || OMDB_API_KEY).trim();
 
   let found = null;
@@ -397,6 +399,7 @@ app.get('/api/lookup/barcode/:code', defaultLimiter, requireAuth, async (req, re
 app.get('/api/lookup', defaultLimiter, requireAuth, async (req, res) => {
   const title = (req.query.title || '').trim();
   if (!title) return res.status(400).json({ error: 'title required' });
+  if (!(await takeLookup(req, res))) return;
   const provider = (req.query.provider || 'omdb').toLowerCase(); // 'omdb' or 'tmdb'
   const omdbKey = (req.headers['x-omdb-key'] || OMDB_API_KEY).trim();
   const tmdbKey = (req.headers['x-tmdb-key'] || process.env.TMDB_KEY || '').trim();
@@ -710,6 +713,8 @@ app.post('/api/fill/proposals', defaultLimiter, requireAuth, async (req, res) =>
   if (typeof noai !== 'boolean') {
     return res.status(400).json({ error: 'noai must be a boolean' });
   }
+
+  if (!(await takeLookup(req, res))) return;
 
   const omdbKey = String(req.get('x-omdb-key') || OMDB_API_KEY || '').trim();
   const tmdbKey = String(req.get('x-tmdb-key') || process.env.TMDB_KEY || '').trim();

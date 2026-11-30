@@ -99,7 +99,7 @@ describe('processJobs pending-job pipeline', () => {
 
     await processJobs();
 
-    expect(mockRecognizeTapes).toHaveBeenCalledWith('b64data', { backend: undefined, model: undefined });
+    expect(mockRecognizeTapes).toHaveBeenCalledWith('b64data', { backend: undefined, model: undefined, userId: null });
     expect(mockEnhancedLookup).toHaveBeenCalled();
     expect(mockLogScanAnalytics).toHaveBeenCalledWith(
       expect.objectContaining({ jobId: 'job_1', omdbVerified: true })
@@ -248,6 +248,7 @@ describe('processJobs deferred vision results', () => {
 
     await processJobs();
 
+    expect(mockRecognizeTapes).toHaveBeenCalledWith('b64', expect.objectContaining({ userId: 'u1' }));
     const insert = mockQuery.mock.calls.find(([sql]) => /INSERT INTO review_items/.test(sql));
     expect(insert).toBeTruthy();
     expect(insert[0]).toMatch(/fail_reason/);
@@ -302,7 +303,7 @@ describe('processJobs backend selection', () => {
 
     await processJobs();
 
-    expect(mockRecognizeTapes).toHaveBeenCalledWith('b64', { backend: 'ollama', model: 'moondream' });
+    expect(mockRecognizeTapes).toHaveBeenCalledWith('b64', { backend: 'ollama', model: 'moondream', userId: null });
     expect(mockQuery.mock.calls[3][0]).toMatch(/vision_backend, vision_model/);
   });
 

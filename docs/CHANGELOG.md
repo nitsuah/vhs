@@ -31,6 +31,7 @@ All notable changes to this project are documented here.
 
 ### Added
 
+- **Per-user daily limits:** each signed-in user gets 20 Workers AI photo scans (`USER_DAILY_SCAN_CAP`) and 200 lookups (`USER_DAILY_LOOKUP_CAP`: title, barcode, Fill and valuation) per UTC day, so one account cannot use up the shared allowances. A photo over the scan limit is saved for manual review; a lookup over the limit answers 429 with the reset time. Local single-user mode is not limited.
 - **Added:** `Deploy` workflow: every push to `main` runs the unit tests, then `wrangler deploy` and a `/api/health` smoke check, so merged changes reach vhs.nitsuah.io without a manual deploy.
 - Unit tests for `GET /api/health` status codes, database failure, and optional Ollama and Workers AI reporting, with all dependencies mocked (#230).
 - Unit tests for `ensureCerts` reuse and generation, with fs and openssl mocked (#225).

@@ -7,6 +7,7 @@ const { pool } = require('../db');
 const { ENABLED } = require('../auth');
 const { valuateTitle, isConfigured } = require('../ebay');
 const { serverError } = require('../http-errors');
+const { takeLookup } = require('../user-quota');
 
 function notConfigured(res) {
   return res.status(503).json({
@@ -48,6 +49,7 @@ async function valuatePreviewHandler(req, res) {
   if (!isConfigured()) return notConfigured(res);
   const title = queryString(req.query.title);
   if (!title) return res.status(400).json({ error: 'title required' });
+  if (!(await takeLookup(req, res))) return;
   const year = queryString(req.query.year);
   const format = queryString(req.query.format);
   try {
@@ -87,6 +89,7 @@ async function valuateTapeHandler(req, res) {
   const body = req.body || {};
   const title = String(body.title ?? tape.title ?? '').trim();
   if (!title) return res.status(400).json({ error: 'title required' });
+  if (!(await takeLookup(req, res))) return;
   const year = String(body.year ?? tape.year ?? '').trim();
   const format = String(body.format ?? tape.format ?? '').trim();
 
