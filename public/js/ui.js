@@ -426,7 +426,7 @@ document.getElementById('d-ebay')?.addEventListener('click', async () => {
       const qs = new URLSearchParams({ title, year, format });
       const r = await fetch(`/api/valuate?${qs}`);
       const d = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`);
+      if (!r.ok) throw new Error(d.message || d.error || `HTTP ${r.status}`);
       valuation = d;
     } else {
       const r = await fetch(`/api/tapes/${encodeURIComponent(id)}/valuate`, {
@@ -435,7 +435,7 @@ document.getElementById('d-ebay')?.addEventListener('click', async () => {
         body: JSON.stringify({ title, year, format }),
       });
       const d = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`);
+      if (!r.ok) throw new Error(d.message || d.error || `HTTP ${r.status}`);
       valuation = d.valuation;
       const idx = inventory.findIndex(t => t.id === id);
       if (idx >= 0 && d.tape) inventory[idx] = d.tape;
