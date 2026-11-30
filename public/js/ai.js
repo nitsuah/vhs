@@ -391,6 +391,7 @@ Return {} if completely unknown.`;
   // Call server for metadata enrichment using selected provider (OMDb or TMDb)
   let serverResult=null;
   let serverReasons=null;
+  let dailyLimit=null;
   try{
     const hdrs={};
     if (apiProvider === 'tmdb' && tmdbKey) {
@@ -403,6 +404,9 @@ Return {} if completely unknown.`;
       const d=await r.json();
       if(d&&!d.error&&Object.keys(d).length)serverResult=d;
       else if(d&&d.reasons)serverReasons=d.reasons;
+    }else if(r.status===429){
+      const d=await r.json().catch(()=>null);
+      if(d?.error==='daily_limit')dailyLimit=d.message;
     }
   }catch(e){console.warn('Lookup (server):',e);}
 
@@ -411,7 +415,7 @@ Return {} if completely unknown.`;
     const reasons = { ...(serverReasons||{}) };
     claudePart.forEach(([k,v])=>{reasons[k]=v;});
     const detail = describeServerReasons(reasons, [['claude','Claude'],['ollama','Ollama'],['omdb','OMDb']]);
-    _lastLookupFailure = detail ? `No metadata found for "${title}" — ${detail}` : `No metadata found for "${title}"`;
+    _lastLookupFailure = dailyLimit || (detail ? `No metadata found for "${title}" — ${detail}` : `No metadata found for "${title}"`);
     return null;
   }
   _lastLookupFailure = null;
@@ -433,7 +437,8 @@ export async function lookupBarcode(code){
     if(!res.ok){
       const d=await res.json().catch(()=>null);
       const detail = d?.reasons ? describeServerReasons(d.reasons, [['upcitemdb','UPCItemDB'],['openlibrary','Open Library']]) : null;
-      _lastLookupFailure = detail ? `No match for ${code} — ${detail}` : `No match for ${code}`;
+      _lastLookupFailure = d?.error==='daily_limit' ? d.message
+        : detail ? `No match for ${code} — ${detail}` : `No match for ${code}`;
       return null;
     }
     _lastLookupFailure = null;

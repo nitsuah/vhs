@@ -5,6 +5,7 @@
 // reachable, otherwise the photo is queued for manual review — never a hard fail.
 
 const { pool } = require('./db');
+const { reserveUserUnit, releaseUserUnit } = require('./user-quota');
 const { callOllamaServer, pingOllama, resolveOllamaUrl } = require('./ollama');
 const { parseJsonArray, parseJsonObject } = require('./json-parser');
 const {
@@ -12,6 +13,7 @@ const {
   OLLAMA_MODEL,
   WORKERS_AI_MODEL,
   VISION_DAILY_CAP,
+  USER_DAILY_SCAN_CAP,
   NEURONS_PER_SCAN_EST,
 } = require('./config');
 
@@ -253,6 +255,7 @@ async function getUsageToday() {
 
 const CAP_MESSAGE = 'Daily free Workers AI scan cap reached. This photo was saved for manual review — add the title from the picture.';
 const AI_ERROR_PREFIX = 'Workers AI could not read this photo';
+const USER_CAP_MESSAGE = `You have used your ${USER_DAILY_SCAN_CAP} AI scans for today (resets 00:00 UTC). This photo was saved for manual review — add the title from the picture.`;
 
 // 'auto' follows the same availability policy as getVisionBackends(): the
 // configured preference, unless it is Ollama and Ollama is down while Workers
@@ -267,6 +270,7 @@ const MANUAL_MESSAGE = 'Manual review selected — add the title from the pictur
 
 // opts.backend: 'auto' | 'workers-ai' | 'ollama' | 'manual' (chosen in the UI
 // and stored on the upload job). opts.model: Ollama model name for 'ollama'.
+// opts.userId: signed-in owner of the scan, for the per-user daily limit.
 async function recognizeTapes(base64, opts = {}) {
   const requested = normalizeBackend(opts.backend) || 'auto';
   if (requested === 'manual') {
@@ -280,8 +284,25 @@ async function recognizeTapes(base64, opts = {}) {
     return { items, model: ollamaModel, backend: 'ollama', deferred: null, message: null, fallback: null };
   }
 
+  // The user's own limit comes first, so a user over it cannot take shared
+  // scans or fall back to server-side Ollama.
+  const userUnit = await reserveUserUnit(opts.userId, 'scan');
+  if (!userUnit.allowed) {
+    return {
+      items: [],
+      model: WORKERS_AI_MODEL,
+      backend: 'workers-ai',
+      deferred: 'user_cap',
+      message: USER_CAP_MESSAGE,
+      fallback: null,
+    };
+  }
+  // Only a successful Workers AI scan counts against the user.
+  const refundUser = () => releaseUserUnit(opts.userId, 'scan', userUnit.day);
+
   const reserved = await reserveScan();
   if (!reserved.allowed) {
+    await refundUser();
     if (await pingOllama()) {
       try {
         const items = await callOllamaServer(base64);
@@ -328,6 +349,7 @@ async function recognizeTapes(base64, opts = {}) {
     };
   } catch (err) {
     await releaseScan(reserved.day);
+    await refundUser();
     if (await pingOllama()) {
       try {
         const items = await callOllamaServer(base64);
@@ -460,6 +482,7 @@ module.exports = {
   callWorkersAiVision,
   ensureMetaLicense,
   CAP_MESSAGE,
+  USER_CAP_MESSAGE,
   MANUAL_MESSAGE,
   VISION_BACKENDS,
   normalizeBackend,

@@ -282,3 +282,30 @@ test('a failed artwork save reports it and leaves the tape unchanged', async ({ 
   await expect(card.locator('section[data-role="face"]')).toContainText('Nothing changed');
   await expect(card.locator('section[data-role="face"] .fill-artwork-find')).toBeVisible();
 });
+
+test('Fill stops at the daily lookup limit and says when it resets', async ({ page }) => {
+  const message = 'Daily limit of 200 lookups reached; resets 00:00 UTC';
+  await page.addInitScript(() => localStorage.setItem('vhs-wall-mode', '0'));
+  let requests = 0;
+  await page.route('**/api/**', route => {
+    const url = new URL(route.request().url());
+    if (url.pathname === '/api/health') return route.fulfill({ json: { db: 'ok' } });
+    if (url.pathname === '/api/tapes') return route.fulfill({ json: [TAPE, { ...TAPE, id: 'VHS-0002' }] });
+    if (url.pathname === '/api/fill/proposals') {
+      requests++;
+      return route.fulfill({ status: 429, json: { error: 'daily_limit', message } });
+    }
+    if (url.pathname === '/api/review/pending' || url.pathname === '/api/jobs/inflight') return route.fulfill({ json: [] });
+    return route.fulfill({ json: {} });
+  });
+  await page.goto(baseUrl);
+  await page.locator('#tab-collect').click();
+  for (const id of ['VHS-0001', 'VHS-0002']) {
+    const row = page.locator(`.tape-row[data-id="${id}"]`);
+    await row.dblclick();
+    await expect(row).toHaveClass(/bulk-sel/);
+  }
+  await page.locator('#bulk-fill').click();
+  await expect(page.locator('#fill-review-status')).toContainText(message);
+  expect(requests).toBe(1);
+});

@@ -194,7 +194,7 @@ document.getElementById('s-test-lookup')?.addEventListener('click', async () => 
     });
     const data = await res.json();
     if (data.error) {
-      resultEl.textContent = `Failed: ${data.reasons ? JSON.stringify(data.reasons) : data.error}`;
+      resultEl.textContent = `Failed: ${data.reasons ? JSON.stringify(data.reasons) : data.message || data.error}`;
       resultEl.style.color = 'var(--red)';
     } else {
       resultEl.textContent = `OK: ${data.year || '?'} · ${data.label || '?'} · IMDB: ${data.imdb_id || 'none'}`;

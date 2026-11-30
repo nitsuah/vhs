@@ -81,6 +81,7 @@ async function processJobs() {
       const result = await recognizeTapes(job.image_data, {
         backend: job.vision_backend,
         model: job.vision_model,
+        userId: job.owner_id || null,
       });
       if (result.deferred) {
         const ts = new Date().toISOString();
