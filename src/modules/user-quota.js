@@ -19,9 +19,9 @@ function nextUtcMidnight(now = new Date()) {
 
 // Atomically takes one unit. `day` is set only when a unit was counted, so it
 // can be handed to releaseUserUnit.
-async function reserveUserUnit(userId, kind) {
+async function reserveUserUnit(userId, kind, now = new Date()) {
   if (!userId) return { allowed: true, day: null };
-  const day = utcDay();
+  const day = utcDay(now);
   try {
     const { rows } = await pool.query(
       `INSERT INTO user_daily_usage (day, user_id, kind, used)
@@ -57,11 +57,13 @@ async function releaseUserUnit(userId, kind, day) {
 // For route handlers: counts one lookup, or answers 429 and returns false.
 async function takeLookup(req, res) {
   const userId = ENABLED && req.user ? req.user.sub : null;
-  const { allowed } = await reserveUserUnit(userId, 'lookup');
-  if (allowed) return true;
+  // One timestamp for both the counted day and the reset time, so a query that
+  // crosses UTC midnight cannot report the reset a day late.
   const now = new Date();
+  const { allowed } = await reserveUserUnit(userId, 'lookup', now);
+  if (allowed) return true;
   const reset = nextUtcMidnight(now);
-  res.set('Retry-After', String(Math.max(1, Math.ceil((reset - now) / 1000))));
+  res.set('Retry-After', String(Math.max(1, Math.ceil((reset - Date.now()) / 1000))));
   res.status(429).json({
     error: 'daily_limit',
     message: `Daily limit of ${CAPS.lookup} lookups reached; resets 00:00 UTC`,

@@ -280,6 +280,7 @@ export function renderCards() {
       const meta = await lookupMetadata(title);
       btn.disabled = false; btn.textContent = '🔍';
       if (!meta) { toast(getLastLookupFailure() || `No metadata found for "${title}"`, 'warn'); return; }
+      if (getLastLookupFailure()) toast(getLastLookupFailure(), 'warn', 5000);
       if (meta.year) card.data.year = meta.year;
       if (meta.label) card.data.label = meta.label;
       if (meta.format) card.data.format = meta.format;

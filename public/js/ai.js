@@ -418,7 +418,9 @@ Return {} if completely unknown.`;
     _lastLookupFailure = dailyLimit || (detail ? `No metadata found for "${title}" — ${detail}` : `No metadata found for "${title}"`);
     return null;
   }
-  _lastLookupFailure = null;
+  // Claude can still return details after the server refused the lookup, so the
+  // limit message stays available for the caller to show.
+  _lastLookupFailure = dailyLimit;
   // Merge: Claude supplies value estimates; server/OMDb supplies authoritative metadata + poster
   const merged={...(claudeResult||{}),...{}};
   if(serverResult){

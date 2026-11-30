@@ -309,3 +309,30 @@ test('Fill stops at the daily lookup limit and says when it resets', async ({ pa
   await expect(page.locator('#fill-review-status')).toContainText(message);
   expect(requests).toBe(1);
 });
+
+test('title lookup shows the daily limit even when Claude returns details', async ({ page }) => {
+  const message = 'Daily limit of 200 lookups reached; resets 00:00 UTC';
+  await page.addInitScript(() => {
+    localStorage.setItem('vhs-apikey', 'test-only');
+    localStorage.setItem('vhs-wall-mode', '0');
+  });
+  await page.route('https://api.anthropic.com/**', route => route.fulfill({
+    headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' },
+    json: { content: [{ text: '{"year":"1979","label":"Fox"}' }] },
+  }));
+  await page.route('**/api/**', route => {
+    const url = new URL(route.request().url());
+    if (url.pathname === '/api/health') return route.fulfill({ json: { db: 'ok' } });
+    if (url.pathname === '/api/tapes') return route.fulfill({ json: [TAPE] });
+    if (url.pathname === '/api/lookup') return route.fulfill({ status: 429, json: { error: 'daily_limit', message } });
+    if (url.pathname === '/api/review/pending' || url.pathname === '/api/jobs/inflight') return route.fulfill({ json: [] });
+    return route.fulfill({ json: {} });
+  });
+  await page.goto(baseUrl);
+  await page.locator('#tab-collect').click();
+  await expect(page.locator('.tape-row[data-id="VHS-0001"]')).toBeVisible();
+  await page.evaluate(() => window.openDetail('VHS-0001'));
+  await page.locator('#d-lookup').click();
+  await expect(page.locator('#toast-wrap')).toContainText(message);
+  await expect(page.locator('#toast-wrap')).toContainText('Metadata found');
+});

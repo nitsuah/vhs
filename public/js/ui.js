@@ -540,6 +540,7 @@ document.getElementById('d-lookup')?.addEventListener('click', async () => {
       }, 'lookup', null, true);
       showRevPanel();
       toast('Metadata found — added to review queue', 'ok');
+      if (getLastLookupFailure()) toast(getLastLookupFailure(), 'warn', 5000);
     } else {
       toast(getLastLookupFailure() || 'No metadata found for this title', 'warn', 5000);
     }

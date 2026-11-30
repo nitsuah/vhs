@@ -33,7 +33,7 @@ delete process.env.AUTH_DISABLED;
 delete process.env.OLLAMA_UPSTREAM;
 delete process.env.VISION_BACKEND;
 
-const { reserveUserUnit, releaseUserUnit } = require('../src/modules/user-quota');
+const { reserveUserUnit, releaseUserUnit, takeLookup } = require('../src/modules/user-quota');
 const vision = require('../src/modules/vision');
 const { app } = require('../src/server.js');
 
@@ -105,6 +105,24 @@ describe('reserveUserUnit', () => {
     await expect(reserveUserUnit('user-1', 'scan')).resolves.toEqual({ allowed: true, day: null });
     expect(warn).toHaveBeenCalled();
     warn.mockRestore();
+  });
+});
+
+describe('takeLookup across UTC midnight', () => {
+  afterEach(() => jest.useRealTimers());
+
+  it('reports the reset that follows the day it counted against', async () => {
+    jest.useFakeTimers({ now: new Date('2026-03-01T23:59:59.900Z') });
+    mockQuery.mockImplementation(async () => {
+      jest.setSystemTime(new Date('2026-03-02T00:00:00.100Z'));
+      return { rows: [] };
+    });
+    const res = { set: jest.fn(), status: jest.fn().mockReturnThis(), json: jest.fn() };
+    await expect(takeLookup({ user: { sub: 'user-1' } }, res)).resolves.toBe(false);
+    expect(mockQuery.mock.calls[0][1][0]).toBe('2026-03-01');
+    expect(res.json.mock.calls[0][0].resetsAt).toBe('2026-03-02T00:00:00.000Z');
+    // That reset has already passed, so the client may retry almost at once.
+    expect(res.set).toHaveBeenCalledWith('Retry-After', '1');
   });
 });
 
