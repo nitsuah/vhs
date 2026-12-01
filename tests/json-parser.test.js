@@ -17,6 +17,10 @@ describe('parseJsonArray', () => {
     expect(parseJsonArray('["say \\"hi\\""]')).toEqual(['say "hi"']);
   });
 
+  test('escaped backslash before bracket does not end array early', () => {
+    expect(parseJsonArray('["a\\\\]b", "c"]')).toEqual(['a\\]b', 'c']);
+  });
+
   test('unbalanced [1,2 gives []', () => {
     expect(parseJsonArray('[1,2')).toEqual([]);
   });
@@ -51,6 +55,10 @@ describe('parseJsonObject', () => {
 
   test('escaped quote inside string', () => {
     expect(parseJsonObject('{"t":"say \\"hi\\""}')).toEqual({ t: 'say "hi"' });
+  });
+
+  test('escaped backslash before brace does not end object early', () => {
+    expect(parseJsonObject('{"t":"a\\\\}b"}')).toEqual({ t: 'a\\}b' });
   });
 
   test('unbalanced {"a": gives null', () => {
