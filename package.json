@@ -30,7 +30,7 @@
   },
   "overrides": {
     "deepmerge": "4.1.2",
-    "minimatch": "^11.0.4",
+    "minimatch": "^11.0.8",
     "glob": "^14.0.6",
     "iconv-lite": "^0.6.3"
   },
