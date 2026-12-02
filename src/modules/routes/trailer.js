@@ -11,7 +11,7 @@ async function trailerHandler(req, res) {
     });
     if (!r.ok) return res.json({ videoId: null });
     const html = await r.text();
-    const m = html.match(/"videoRenderer"\s*:\s*"videoId"\s*:\s*"([a-zA-Z0-9_-]{11})"/);
+    const m = html.match(/"videoRenderer"\s*:\s*{"videoId"\s*:\s*"([a-zA-Z0-9_-]{11})"/);
     const fallback = !m ? html.match(/"videoId"\s*:\s*"([a-zA-Z0-9_-]{11})"/) : null;
     res.json({ videoId: (m || fallback)?.[1] || null });
   } catch {

@@ -41,7 +41,8 @@ describe('trailerHandler', function() {
   });
 
   it('returns videoId from videoRenderer in HTML', async function() {
-    const html = '{"videoRenderer":{"videoId":"dQw4w9WgXcQ"}}';
+    // The earlier bare id must lose to the one inside videoRenderer.
+    const html = '{"videoId":"AAAAAAAAAAA"},{"videoRenderer":{"videoId":"dQw4w9WgXcQ"}}';
     const fetchMock = jest.fn().mockResolvedValue({
       ok: true,
       text: async function() { return html; },
