@@ -2,7 +2,7 @@
 
 const { normalizeWikimediaArtworkResults } = require('../wikimedia-artwork');
 
-function artworkSearchHandler(req, res) {
+async function artworkSearchHandler(req, res) {
   const title = typeof req.query.title === 'string' ? req.query.title.trim() : '';
   const role = typeof req.query.role === 'string' ? req.query.role : '';
   if (!title || title.length > 200 || !['cover', 'spine'].includes(role)) {
@@ -31,7 +31,7 @@ function artworkSearchHandler(req, res) {
     const payload = await upstream.json();
     if (payload?.error) return res.status(502).json({ error: 'artwork search unavailable' });
     const items = normalizeWikimediaArtworkResults(payload).slice(0, 8);
-    return res.json({ role, items });
+    return res.status(200).json({ role, items });
   } catch {
     return res.status(502).json({ error: 'artwork search unavailable' });
   }
