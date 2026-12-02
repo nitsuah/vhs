@@ -124,10 +124,16 @@ describe('artworkSearchHandler', () => {
     expect(res.status).toHaveBeenCalledWith(200);
     expect(res.json).toHaveBeenCalledWith({
       role: 'cover',
-      items: expect.any(Array),
+      items: [{
+        title: 'File:Test.jpg',
+        previewUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/test.jpg/320px-test.jpg',
+        originalUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/test.jpg',
+        sourceUrl: 'https://commons.wikimedia.org/wiki/File:Test.jpg',
+        license: 'CC BY 4.0',
+        licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+        attribution: 'Test Author',
+      }],
     });
-    const items = res.json.mock.calls[0][0].items;
-    expect(items.length).toBeLessThanOrEqual(8);
   });
 
   it('uses correct Wikimedia Commons API URL with VHS User-Agent', async () => {
