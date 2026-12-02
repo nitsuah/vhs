@@ -47,6 +47,7 @@ const {
   tapesDeleteHandler
 } = require('./modules/routes/tapes');
 const { valuatePreviewHandler, valuateTapeHandler } = require('./modules/routes/valuate');
+const { trailerHandler } = require('./modules/routes/trailer');
 const { takeLookup } = require('./modules/user-quota');
 const { registerStaticAndProxy } = require('./modules/routes/system');
 const { serverError } = require('./modules/http-errors');
@@ -737,24 +738,7 @@ app.post('/api/fill/proposals', defaultLimiter, requireAuth, async (req, res) =>
 });
 
 // ── YouTube trailer search ─────────────────────────────────────────────────────
-app.get('/api/trailer', defaultLimiter, async (req, res) => {
-  const title = (req.query.title || '').trim();
-  if (!title) return res.status(400).json({ error: 'title required' });
-  try {
-    const query = encodeURIComponent(`${title} - official trailer`);
-    const r = await fetch(`https://www.youtube.com/results?search_query=${query}`, {
-      headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' },
-      signal: AbortSignal.timeout(8000)
-    });
-    if (!r.ok) return res.json({ videoId: null });
-    const html = await r.text();
-    const m = html.match(/"videoRenderer"\s*:\s*{"videoId"\s*:\s*"([a-zA-Z0-9_-]{11})"/);
-    const fallback = !m ? html.match(/"videoId"\s*:\s*"([a-zA-Z0-9_-]{11})"/) : null;
-    res.json({ videoId: (m || fallback)?.[1] || null });
-  } catch {
-    res.json({ videoId: null });
-  }
-});
+app.get('/api/trailer', defaultLimiter, trailerHandler);
 
 // ── Rate limiter for job creation ───────────────────────────────────────────
 const jobsCreateLimiter = rateLimit({
