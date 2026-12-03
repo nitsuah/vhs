@@ -48,6 +48,8 @@ const {
 } = require('./modules/routes/tapes');
 const { valuatePreviewHandler, valuateTapeHandler } = require('./modules/routes/valuate');
 const { trailerHandler } = require('./modules/routes/trailer');
+const { queueOwnerId, ownerFilter } = require('./modules/queue-owner');
+const { reviewCreateHandler, reviewPendingHandler, reviewDeleteHandler } = require('./modules/routes/review');
 const { takeLookup } = require('./modules/user-quota');
 const { registerStaticAndProxy } = require('./modules/routes/system');
 const { serverError } = require('./modules/http-errors');
@@ -119,18 +121,6 @@ const defaultLimiter = rateLimit({
 
 // ── Health ─────────────────────────────────────────────────────────────────────
 app.get('/api/health', healthHandler);
-
-// ── Queue ownership ────────────────────────────────────────────────────────────
-// When sign-in is enabled the scan queue (upload_jobs, review_items, scan_analytics)
-// is scoped to the signed-in user. When disabled, nothing is filtered.
-function queueOwnerId(req) {
-  return AUTH_ENABLED && req.user ? req.user.sub : null;
-}
-// Returns { sql, params } to append to a WHERE clause; the placeholder is $n.
-function ownerFilter(req, n) {
-  const owner = queueOwnerId(req);
-  return owner ? { sql: ` AND owner_id = $${n}`, params: [owner] } : { sql: '', params: [] };
-}
 
 // ── System info ────────────────────────────────────────────────────────────────
 app.get('/api/system', defaultLimiter, requireAuth, async (req, res) => {
@@ -823,48 +813,9 @@ app.get('/api/jobs/ready', defaultLimiter, requireAuth, async (_req, res) => {
 });
 
 // ── Review endpoints ───────────────────────────────────────────────────────────
-app.post('/api/review', defaultLimiter, requireAuth, async (req, res) => {
-  const { data, source, thumb } = req.body;
-  if (!data) return res.status(400).json({ error: 'data required' });
-  const id = reviewItemId();
-  const now = new Date().toISOString();
-  try {
-    await pool.query(
-      'INSERT INTO review_items(id,job_id,data,thumb,source,status,created_at,owner_id) VALUES($1,$2,$3,$4,$5,$6,$7,$8)',
-      [id, null, JSON.stringify(data), thumb || null, source || 'manual', 'pending', now, queueOwnerId(req)]
-    );
-    logActivity('info', `Review proposal created: ${id} source=${source || 'manual'} title=${data.title || '?'}`);
-    res.status(201).json({ id });
-  } catch (err) {
-    serverError(res, err);
-  }
-});
-
-app.get('/api/review/pending', defaultLimiter, requireAuth, async (req, res) => {
-  try {
-    const f = ownerFilter(req, 1);
-    const { rows } = await pool.query(
-      `SELECT id, job_id, data, thumb, source, status, fail_reason, created_at FROM review_items WHERE status IN ('pending','failed')${f.sql} ORDER BY created_at DESC`,
-      f.params
-    );
-    res.json(rows);
-  } catch (err) {
-    serverError(res, err);
-  }
-});
-
-app.delete('/api/review/:id', defaultLimiter, requireAuth, async (req, res) => {
-  try {
-    const f = ownerFilter(req, 2);
-    const { rowCount } = await pool.query(
-      `DELETE FROM review_items WHERE id=$1${f.sql}`, [req.params.id, ...f.params]
-    );
-    if (AUTH_ENABLED && !rowCount) return res.status(404).json({ error: 'not found' });
-    res.json({ ok: true });
-  } catch (err) {
-    serverError(res, err);
-  }
-});
+app.post('/api/review', defaultLimiter, requireAuth, reviewCreateHandler);
+app.get('/api/review/pending', defaultLimiter, requireAuth, reviewPendingHandler);
+app.delete('/api/review/:id', defaultLimiter, requireAuth, reviewDeleteHandler);
 
 app.get('/api/jobs/status', defaultLimiter, requireAuth, async (req, res) => {
   try {
