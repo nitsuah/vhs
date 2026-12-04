@@ -30,12 +30,12 @@ function extractTubiSlug(html) {
 }
 
 function extractVimeoId(html) {
-  const m = html.match(/"clip_id"\s*:\s*(\d+)/);
+  const m = html.match(/"clip_id"\s*:\s*"(\d+)"/);
   return m?.[1] || null;
 }
 
 function extractDailymotionId(html) {
-  const m = html.match(/"x[0-9a-z]{5,6}"/);
+  const m = html.match(/"x[0-9a-zA-Z]{5,6}"/);
   return m?.[0]?.slice(1, -1) || null;
 }
 
