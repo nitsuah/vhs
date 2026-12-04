@@ -48,6 +48,7 @@ const {
 } = require('./modules/routes/tapes');
 const { valuatePreviewHandler, valuateTapeHandler } = require('./modules/routes/valuate');
 const { trailerHandler } = require('./modules/routes/trailer');
+const { streamingHandler } = require('./modules/routes/streaming');
 const { queueOwnerId, ownerFilter } = require('./modules/queue-owner');
 const { reviewCreateHandler, reviewPendingHandler, reviewDeleteHandler } = require('./modules/routes/review');
 const {
@@ -699,6 +700,9 @@ app.post('/api/fill/proposals', defaultLimiter, requireAuth, async (req, res) =>
 
 // ── YouTube trailer search ─────────────────────────────────────────────────────
 app.get('/api/trailer', defaultLimiter, trailerHandler);
+
+// ── Streaming options search ───────────────────────────────────────────────────
+app.get('/api/streaming', defaultLimiter, streamingHandler);
 
 // ── Rate limiter for job creation ───────────────────────────────────────────
 const jobsCreateLimiter = rateLimit({

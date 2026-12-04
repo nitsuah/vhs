@@ -1,0 +1,17 @@
+'use strict';
+
+const { searchStreamingOptions } = require('../streaming');
+
+async function streamingHandler(req, res) {
+  const title = (req.query.title || '').trim();
+  if (!title) return res.status(400).json({ error: 'title required' });
+  try {
+    const options = await searchStreamingOptions(title);
+    res.json({ options });
+  } catch (err) {
+    console.error('[streaming] handler error:', err.message);
+    res.json({ options: [] });
+  }
+}
+
+module.exports = { streamingHandler };
