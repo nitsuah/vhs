@@ -83,15 +83,15 @@ describe('streamingLinksHtml', () => {
 
 // Extract streamingGen, streamingLinksHtml, and loadStreamingOptions together from wall-view.js (they share scope)
 // Match from streamingGen to the end of loadStreamingOptions function (simpler approach)
-const loadFnMatch = wallViewSource.match(/let streamingGen = \d+;[\s\S]*?export async function loadStreamingOptions\(title, overlay\) \{[\s\S]*?\n}/);
+const loadFnMatch = wallViewSource.match(/const streamingGen = new WeakMap\(\);[\s\S]*?export async function loadStreamingOptions\(title, overlay\) \{[\s\S]*?^\}/m);
 expect(loadFnMatch).toBeTruthy();
 const loadFnSource = loadFnMatch[0]
-  .replace(/let\s+streamingGen/, 'var streamingGen')
+  .replace(/const\s+streamingGen/, 'var streamingGen')
   .replace(/export\s+function/g, 'function')
   .replace(/export\s+async\s+function/, 'async function');
 
-// Build loadStreamingOptions from extracted source (uses esc and streamingGen from above)
-const loadStreamingOptions = new Function(escSource + '\n' + loadFnSource + '\nreturn loadStreamingOptions;')();
+// Build loadStreamingOptions from extracted source (uses esc, streamingLinksHtml, and streamingGen from above)
+const loadStreamingOptions = new Function(escSource + '\n' + fnSource + '\n' + loadFnSource + '\nreturn loadStreamingOptions;')();
 
 describe('loadStreamingOptions', () => {
   it('resolves without error when container has no matching element', async () => {
