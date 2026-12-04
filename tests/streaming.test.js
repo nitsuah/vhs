@@ -37,7 +37,7 @@ describe('searchStreamingOptions', function() {
     });
     const result = await searchStreamingOptions('Test Movie');
     expect(result).toEqual([
-      { platform: 'tubi', url: 'https://tubi.tv/movies/movie-slug-123', type: 'free' },
+      { platform: 'tubi', url: 'https://tubitv.com/movies/movie-slug-123', type: 'free' },
     ]);
   });
 
@@ -65,6 +65,18 @@ describe('searchStreamingOptions', function() {
     ]);
   });
 
+  it('returns Dailymotion result when 6-char id found (x9lbjc)', async function() {
+    const html = '"x9lbjc"';
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      text: async () => html,
+    });
+    const result = await searchStreamingOptions('Test Movie');
+    expect(result).toEqual([
+      { platform: 'dailymotion', url: 'https://www.dailymotion.com/video/x9lbjc', type: 'free' },
+    ]);
+  });
+
   it('returns [] when no matches found', async function() {
     const html = '<html>no matches here</html>';
     global.fetch = jest.fn().mockResolvedValue({
@@ -75,9 +87,27 @@ describe('searchStreamingOptions', function() {
     expect(result).toEqual([]);
   });
 
-  it('returns [] when first platform fetch rejects', async function() {
+  it('returns [] when all platform fetches reject', async function() {
     global.fetch = jest.fn().mockRejectedValue(new Error('network error'));
     const result = await searchStreamingOptions('Test Movie');
     expect(result).toEqual([]);
+  });
+
+  it('returns YouTube result when Tubi rejects and YouTube succeeds', async function() {
+    const youtubeHtml = '{"videoRenderer":{"videoId":"dQw4w9WgXcQ"}}';
+    const noMatchHtml = '<html>no matches</html>';
+    global.fetch = jest.fn((url) => {
+      if (url.includes('tubitv.com/search')) {
+        return Promise.reject(new Error('network error'));
+      }
+      if (url.includes('youtube.com/results')) {
+        return Promise.resolve({ ok: true, text: async () => youtubeHtml });
+      }
+      return Promise.resolve({ ok: true, text: async () => noMatchHtml });
+    });
+    const result = await searchStreamingOptions('Test Movie');
+    expect(result).toEqual([
+      { platform: 'youtube', url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', type: 'free' },
+    ]);
   });
 });

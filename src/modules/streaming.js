@@ -1,7 +1,7 @@
 'use strict';
 
 const PLATFORMS = [
-  { name: 'tubi', searchUrl: 'https://tubi.tv/search', param: 'keyword', type: 'free' },
+  { name: 'tubi', searchUrl: 'https://tubitv.com/search', pathParam: true, type: 'free' },
   { name: 'youtube', searchUrl: 'https://www.youtube.com/results', param: 'search_query', type: 'free' },
   { name: 'vimeo', searchUrl: 'https://vimeo.com/search', param: 'q', type: 'free' },
   { name: 'dailymotion', searchUrl: 'https://www.dailymotion.com/search', param: 'q', type: 'free' },
@@ -35,13 +35,15 @@ function extractVimeoId(html) {
 }
 
 function extractDailymotionId(html) {
-  const m = html.match(/"x[0-9a-z]{6}"/);
+  const m = html.match(/"x[0-9a-z]{5,6}"/);
   return m?.[0]?.slice(1, -1) || null;
 }
 
 async function searchPlatform(platform, title) {
   const query = encodeURIComponent(title);
-  const url = `${platform.searchUrl}?${platform.param}=${query}`;
+  const url = platform.pathParam
+    ? `${platform.searchUrl}/${query}`
+    : `${platform.searchUrl}?${platform.param}=${query}`;
   try {
     const html = await fetchHtml(url);
     let resultId = null;
@@ -54,7 +56,7 @@ async function searchPlatform(platform, title) {
     if (!resultId) return null;
     const urls = {
       youtube: `https://www.youtube.com/watch?v=${resultId}`,
-      tubi: `https://tubi.tv/movies/${resultId}`,
+      tubi: `https://tubitv.com/movies/${resultId}`,
       vimeo: `https://vimeo.com/${resultId}`,
       dailymotion: `https://www.dailymotion.com/video/${resultId}`,
     };
