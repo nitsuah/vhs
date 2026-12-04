@@ -61,7 +61,8 @@ async function searchPlatform(platform, title) {
       dailymotion: `https://www.dailymotion.com/video/${resultId}`,
     };
     return { platform: platform.name, url: urls[platform.name], type: platform.type };
-  } catch {
+  } catch (err) {
+    console.warn(`[streaming] ${platform.name} search failed:`, err.message);
     return null;
   }
 }

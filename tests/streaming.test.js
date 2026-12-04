@@ -42,7 +42,7 @@ describe('searchStreamingOptions', function() {
   });
 
   it('returns Vimeo result when clip_id found', async function() {
-    const html = '"clip_id":123456789';
+    const html = '"clip_id":"123456789"';
     global.fetch = jest.fn().mockResolvedValue({
       ok: true,
       text: async () => html,
@@ -109,5 +109,15 @@ describe('searchStreamingOptions', function() {
     expect(result).toEqual([
       { platform: 'youtube', url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', type: 'free' },
     ]);
+  });
+
+  it('returns [] when fetch returns HTTP error status', async function() {
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: false,
+      status: 404,
+      text: async () => 'Not Found',
+    });
+    const result = await searchStreamingOptions('Test Movie');
+    expect(result).toEqual([]);
   });
 });
