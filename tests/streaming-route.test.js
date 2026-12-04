@@ -112,14 +112,15 @@ describe('streamingHandler', function() {
     expect(res.json).toHaveBeenCalledWith({ options: [] });
   });
 
-  it('returns empty options when handler throws', async function() {
-    const fetchMock = jest.fn().mockImplementation(() => { throw new Error('unexpected error'); });
+  it('returns 200 with empty options when all fetches fail (errors caught internally)', async function() {
+    const fetchMock = jest.fn().mockRejectedValue(new Error('network error'));
     global.fetch = fetchMock;
 
     const req = mockRequest({ title: 'Test Movie' });
     const res = mockResponse();
     await streamingHandler(req, res);
 
+    expect(res.status).not.toHaveBeenCalled();
     expect(res.json).toHaveBeenCalledWith({ options: [] });
   });
 
