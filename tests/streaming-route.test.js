@@ -131,4 +131,12 @@ describe('streamingHandler', function() {
     expect(res.status).toHaveBeenCalledWith(400);
     expect(res.json).toHaveBeenCalledWith({ error: 'title required' });
   });
+
+  it('returns 400 when title is repeated (array) instead of a string', async function() {
+    const req = mockRequest({ title: ['a', 'b'] });
+    const res = mockResponse();
+    await streamingHandler(req, res);
+    expect(res.status).toHaveBeenCalledWith(400);
+    expect(res.json).toHaveBeenCalledWith({ error: 'title required' });
+  });
 });
