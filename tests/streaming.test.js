@@ -83,6 +83,28 @@ describe('searchStreamingOptions', function() {
     ]);
   });
 
+  it('returns no dailymotion result when only xsmall (no digit) found', async function() {
+    const html = '"xsmall"';
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      text: async () => html,
+    });
+    const result = await searchStreamingOptions('Test Movie');
+    expect(result).toEqual([]);
+  });
+
+  it('returns correct dailymotion result when xsmall then x7k8j90 found', async function() {
+    const html = '"xsmall" some other text "x7k8j90"';
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      text: async () => html,
+    });
+    const result = await searchStreamingOptions('Test Movie');
+    expect(result).toEqual([
+      { platform: 'dailymotion', url: 'https://www.dailymotion.com/video/x7k8j90', type: 'free' },
+    ]);
+  });
+
   it('returns [] when no matches found', async function() {
     const html = '<html>no matches here</html>';
     global.fetch = jest.fn().mockResolvedValue({

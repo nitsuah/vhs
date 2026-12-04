@@ -35,8 +35,8 @@ function extractVimeoId(html) {
 }
 
 function extractDailymotionId(html) {
-  const m = html.match(/"x[0-9a-zA-Z]{5,6}"/);
-  return m?.[0]?.slice(1, -1) || null;
+  const m = html.match(/"(x(?=[a-z]*\d)[0-9a-z]{5,6})"/);
+  return m?.[1] || null;
 }
 
 async function searchPlatform(platform, title) {
