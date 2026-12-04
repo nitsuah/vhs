@@ -113,7 +113,8 @@ export function renderWall() {
 async function searchYoutubeTrailer(title, container, fbiOverlay) {
   const loading = container.querySelector('#fbi-loading');
   if (loading) loading.style.display = 'block';
-  
+  loadStreamingOptions(title, container);
+
   try {
     const res = await fetch(`/api/trailer?title=${encodeURIComponent(title)}`);
     if (!res.ok) throw new Error('Search failed');
@@ -141,5 +142,33 @@ async function searchYoutubeTrailer(title, container, fbiOverlay) {
   } catch (err) {
     console.error('Trailer search failed:', err);
     if (loading) loading.textContent = 'Trailer not found';
+  }
+}
+
+// Pure builder: /api/streaming responds { options: [{ platform, url, type }] }.
+// Only https URLs become links; anything else is dropped.
+export function streamingLinksHtml(options) {
+  if (!Array.isArray(options)) return '';
+  return options
+    .filter(o => o && typeof o.platform === 'string' && typeof o.url === 'string' && o.url.startsWith('https://'))
+    .map(o => `<a class="fbi-stream-link" href="${esc(o.url)}" target="_blank" rel="noopener noreferrer">${esc(o.platform)}</a>`)
+    .join('');
+}
+
+async function loadStreamingOptions(title, container) {
+  const prior = container.querySelector('.fbi-stream-links');
+  if (prior) prior.remove();
+  try {
+    const res = await fetch(`/api/streaming?title=${encodeURIComponent(title)}`);
+    if (!res.ok) throw new Error('Streaming search failed');
+    const data = await res.json();
+    const html = streamingLinksHtml(data.options);
+    if (!html) return;
+    const row = document.createElement('div');
+    row.className = 'fbi-stream-links';
+    row.innerHTML = html;
+    container.appendChild(row);
+  } catch (err) {
+    console.error('Streaming search failed:', err);
   }
 }
