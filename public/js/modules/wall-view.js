@@ -113,7 +113,7 @@ export function renderWall() {
 async function searchYoutubeTrailer(title, container, fbiOverlay) {
   const loading = container.querySelector('#fbi-loading');
   if (loading) loading.style.display = 'block';
-  loadStreamingOptions(title, container);
+  loadStreamingOptions(title, fbiOverlay);
 
   try {
     const res = await fetch(`/api/trailer?title=${encodeURIComponent(title)}`);
@@ -155,19 +155,23 @@ export function streamingLinksHtml(options) {
     .join('');
 }
 
-async function loadStreamingOptions(title, container) {
-  const prior = container.querySelector('.fbi-stream-links');
+let streamingGen = 0;
+
+async function loadStreamingOptions(title, overlay) {
+  const gen = ++streamingGen;
+  const prior = overlay.querySelector('.fbi-stream-links');
   if (prior) prior.remove();
   try {
     const res = await fetch(`/api/streaming?title=${encodeURIComponent(title)}`);
     if (!res.ok) throw new Error('Streaming search failed');
     const data = await res.json();
+    if (gen !== streamingGen) return; // stale response
     const html = streamingLinksHtml(data.options);
     if (!html) return;
     const row = document.createElement('div');
     row.className = 'fbi-stream-links';
     row.innerHTML = html;
-    container.appendChild(row);
+    overlay.appendChild(row);
   } catch (err) {
     console.error('Streaming search failed:', err);
   }
