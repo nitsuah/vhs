@@ -1,5 +1,6 @@
 // ── DETAIL MODAL ──────────────────────────────────────────────────────────────
 import { getInventory, setSelectedId, getSelectedId, setIsNewTape, getIsReadOnly } from './inventory-state.js';
+import { loadStreamingOptions } from './wall-view.js';
 import { esc, renderTagChips } from './render-helpers.js';
 import { dbUpdateTape } from '../db.js';
 import { toast } from '../utils.js';
@@ -178,6 +179,8 @@ export function openDetail(id) {
   else th.style.display = 'none';
 
   renderDetailPhotos(t);
+  const streamingContainer = document.getElementById('detail-streaming-links');
+  if (streamingContainer) loadStreamingOptions(t.title, streamingContainer);
 
   const tagWrap = document.getElementById('d-tag-chips');
   const getTags = () => (getInventory().find(x => x.id === getSelectedId()) || {}).tags || [];

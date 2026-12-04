@@ -62,4 +62,40 @@ describe('streamingLinksHtml', () => {
     const result = streamingLinksHtml(options);
     expect(result).toBe('<a class="fbi-stream-link" href="https://example.com" target="_blank" rel="noopener noreferrer">&lt;img src=x onerror=alert(1)&gt;</a>');
   });
+
+  it('returns link for tubi with m path', () => {
+    const options = [{ platform: 'tubi', url: 'https://tubitv.com/m/1', type: 'free' }];
+    const result = streamingLinksHtml(options);
+    expect(result).toBe('<a class="fbi-stream-link" href="https://tubitv.com/m/1" target="_blank" rel="noopener noreferrer">tubi</a>');
+  });
+
+  it('returns empty string for http url', () => {
+    const options = [{ platform: 'x', url: 'http://not-https.com', type: 'free' }];
+    expect(streamingLinksHtml(options)).toBe('');
+  });
+
+  it('escapes script tag in platform string', () => {
+    const options = [{ platform: '<script>', url: 'https://a.com', type: 'free' }];
+    const result = streamingLinksHtml(options);
+    expect(result).toBe('<a class="fbi-stream-link" href="https://a.com" target="_blank" rel="noopener noreferrer">&lt;script&gt;</a>');
+  });
+});
+
+// Extract streamingGen, streamingLinksHtml, and loadStreamingOptions together from wall-view.js (they share scope)
+// Match from streamingGen to the end of loadStreamingOptions function (simpler approach)
+const loadFnMatch = wallViewSource.match(/let streamingGen = \d+;[\s\S]*?export async function loadStreamingOptions\(title, overlay\) \{[\s\S]*?\n}/);
+expect(loadFnMatch).toBeTruthy();
+const loadFnSource = loadFnMatch[0]
+  .replace(/let\s+streamingGen/, 'var streamingGen')
+  .replace(/export\s+function/g, 'function')
+  .replace(/export\s+async\s+function/, 'async function');
+
+// Build loadStreamingOptions from extracted source (uses esc and streamingGen from above)
+const loadStreamingOptions = new Function(escSource + '\n' + loadFnSource + '\nreturn loadStreamingOptions;')();
+
+describe('loadStreamingOptions', () => {
+  it('resolves without error when container has no matching element', async () => {
+    const overlay = { querySelector: () => null, appendChild: () => {} };
+    await expect(loadStreamingOptions('Test', overlay)).resolves.toBeUndefined();
+  });
 });

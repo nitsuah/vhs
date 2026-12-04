@@ -157,7 +157,7 @@ export function streamingLinksHtml(options) {
 
 let streamingGen = 0;
 
-async function loadStreamingOptions(title, overlay) {
+export async function loadStreamingOptions(title, overlay) {
   const gen = ++streamingGen;
   const prior = overlay.querySelector('.fbi-stream-links');
   if (prior) prior.remove();
