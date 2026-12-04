@@ -82,20 +82,49 @@ describe('streamingLinksHtml', () => {
 });
 
 // Extract streamingGen, streamingLinksHtml, and loadStreamingOptions together from wall-view.js (they share scope)
-// Match from streamingGen to the end of loadStreamingOptions function (simpler approach)
 const loadFnMatch = wallViewSource.match(/const streamingGen = new WeakMap\(\);[\s\S]*?export async function loadStreamingOptions\(title, overlay\) \{[\s\S]*?^\}/m);
-expect(loadFnMatch).toBeTruthy();
-const loadFnSource = loadFnMatch[0]
-  .replace(/const\s+streamingGen/, 'var streamingGen')
-  .replace(/export\s+function/g, 'function')
-  .replace(/export\s+async\s+function/, 'async function');
 
-// Build loadStreamingOptions from extracted source (uses esc, streamingLinksHtml, and streamingGen from above)
-const loadStreamingOptions = new Function(escSource + '\n' + fnSource + '\n' + loadFnSource + '\nreturn loadStreamingOptions;')();
+function buildLoader(fetchMock, documentMock) {
+  const source = loadFnMatch[0].replace(/export\s+async\s+function/, 'async function');
+  return new Function('fetch', 'document', escSource + '\n' + fnSource + '\n' + source + '\nreturn loadStreamingOptions;')(fetchMock, documentMock);
+}
+
+function fakeOverlay() {
+  const rows = [];
+  return {
+    rows,
+    querySelector: () => rows[0] || null,
+    appendChild: (row) => { row.remove = () => rows.splice(rows.indexOf(row), 1); rows.push(row); }
+  };
+}
+
+const fakeDocument = { createElement: () => ({}) };
+const reply = (url) => ({ ok: true, json: async () => ({ options: [{ platform: 'tubi', url }] }) });
 
 describe('loadStreamingOptions', () => {
-  it('resolves without error when container has no matching element', async () => {
-    const overlay = { querySelector: () => null, appendChild: () => {} };
-    await expect(loadStreamingOptions('Test', overlay)).resolves.toBeUndefined();
+  it('appends a row of links to the container', async () => {
+    const load = buildLoader(async () => reply('https://tubitv.com/m/1'), fakeDocument);
+    const overlay = fakeOverlay();
+    await load('Test', overlay);
+    expect(overlay.rows).toHaveLength(1);
+    expect(overlay.rows[0].innerHTML).toContain('https://tubitv.com/m/1');
+  });
+
+  it('ignores a stale response for the same container', async () => {
+    const pending = [];
+    const load = buildLoader(() => new Promise((resolve) => pending.push(resolve)), fakeDocument);
+    const overlay = fakeOverlay();
+    const first = load('Old', overlay);
+    const second = load('New', overlay);
+    pending[1](reply('https://example.com/new'));
+    pending[0](reply('https://example.com/old'));
+    await Promise.all([first, second]);
+    expect(overlay.rows).toHaveLength(1);
+    expect(overlay.rows[0].innerHTML).toContain('https://example.com/new');
+  });
+
+  it('has a container for the detail view in the markup', () => {
+    const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'), 'utf8');
+    expect(html).toContain('id="detail-streaming-links"');
   });
 });
