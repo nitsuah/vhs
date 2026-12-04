@@ -3,6 +3,12 @@
 const { searchStreamingOptions } = require('../src/modules/streaming');
 
 describe('searchStreamingOptions', function() {
+  const originalFetch = global.fetch;
+
+  afterEach(function() {
+    global.fetch = originalFetch;
+  });
+
   beforeEach(function() {
     jest.clearAllMocks();
   });
