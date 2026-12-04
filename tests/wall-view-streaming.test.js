@@ -62,4 +62,85 @@ describe('streamingLinksHtml', () => {
     const result = streamingLinksHtml(options);
     expect(result).toBe('<a class="fbi-stream-link" href="https://example.com" target="_blank" rel="noopener noreferrer">&lt;img src=x onerror=alert(1)&gt;</a>');
   });
+
+  it('returns link for tubi with m path', () => {
+    const options = [{ platform: 'tubi', url: 'https://tubitv.com/m/1', type: 'free' }];
+    const result = streamingLinksHtml(options);
+    expect(result).toBe('<a class="fbi-stream-link" href="https://tubitv.com/m/1" target="_blank" rel="noopener noreferrer">tubi</a>');
+  });
+
+  it('returns empty string for http url', () => {
+    const options = [{ platform: 'x', url: 'http://not-https.com', type: 'free' }];
+    expect(streamingLinksHtml(options)).toBe('');
+  });
+
+  it('escapes script tag in platform string', () => {
+    const options = [{ platform: '<script>', url: 'https://a.com', type: 'free' }];
+    const result = streamingLinksHtml(options);
+    expect(result).toBe('<a class="fbi-stream-link" href="https://a.com" target="_blank" rel="noopener noreferrer">&lt;script&gt;</a>');
+  });
+});
+
+// Extract streamingGen, streamingLinksHtml, and loadStreamingOptions together from wall-view.js (they share scope)
+const loadFnMatch = wallViewSource.match(/const streamingGen = new WeakMap\(\);[\s\S]*?export async function loadStreamingOptions\(title, overlay\) \{[\s\S]*?^\}/m);
+
+function buildLoader(fetchMock, documentMock) {
+  const source = loadFnMatch[0].replace(/export\s+async\s+function/, 'async function');
+  return new Function('fetch', 'document', escSource + '\n' + fnSource + '\n' + source + '\nreturn loadStreamingOptions;')(fetchMock, documentMock);
+}
+
+function fakeOverlay() {
+  const rows = [];
+  return {
+    rows,
+    querySelector: () => rows[0] || null,
+    appendChild: (row) => { row.remove = () => rows.splice(rows.indexOf(row), 1); rows.push(row); }
+  };
+}
+
+const fakeDocument = { createElement: () => ({}) };
+const reply = (url) => ({ ok: true, json: async () => ({ options: [{ platform: 'tubi', url }] }) });
+
+describe('loadStreamingOptions', () => {
+  it('appends a row of links to the container', async () => {
+    const load = buildLoader(async () => reply('https://tubitv.com/m/1'), fakeDocument);
+    const overlay = fakeOverlay();
+    await load('Test', overlay);
+    expect(overlay.rows).toHaveLength(1);
+    expect(overlay.rows[0].innerHTML).toContain('https://tubitv.com/m/1');
+  });
+
+  it('ignores a stale response for the same container', async () => {
+    const pending = [];
+    const load = buildLoader(() => new Promise((resolve) => pending.push(resolve)), fakeDocument);
+    const overlay = fakeOverlay();
+    const first = load('Old', overlay);
+    const second = load('New', overlay);
+    pending[1](reply('https://example.com/new'));
+    pending[0](reply('https://example.com/old'));
+    await Promise.all([first, second]);
+    expect(overlay.rows).toHaveLength(1);
+    expect(overlay.rows[0].innerHTML).toContain('https://example.com/new');
+  });
+
+  it('keeps requests for different containers independent', async () => {
+    const pending = [];
+    const load = buildLoader(() => new Promise((resolve) => pending.push(resolve)), fakeDocument);
+    const trailer = fakeOverlay();
+    const detail = fakeOverlay();
+    const first = load('Trailer', trailer);
+    const second = load('Detail', detail);
+    pending[1](reply('https://example.com/detail'));
+    pending[0](reply('https://example.com/trailer'));
+    await Promise.all([first, second]);
+    expect(trailer.rows).toHaveLength(1);
+    expect(trailer.rows[0].innerHTML).toContain('https://example.com/trailer');
+    expect(detail.rows).toHaveLength(1);
+    expect(detail.rows[0].innerHTML).toContain('https://example.com/detail');
+  });
+
+  it('has a container for the detail view in the markup', () => {
+    const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'), 'utf8');
+    expect(html).toContain('id="detail-streaming-links"');
+  });
 });

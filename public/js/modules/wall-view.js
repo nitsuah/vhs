@@ -155,17 +155,18 @@ export function streamingLinksHtml(options) {
     .join('');
 }
 
-let streamingGen = 0;
+const streamingGen = new WeakMap();
 
-async function loadStreamingOptions(title, overlay) {
-  const gen = ++streamingGen;
+export async function loadStreamingOptions(title, overlay) {
+  const gen = (streamingGen.get(overlay) || 0) + 1;
+  streamingGen.set(overlay, gen);
   const prior = overlay.querySelector('.fbi-stream-links');
   if (prior) prior.remove();
   try {
     const res = await fetch(`/api/streaming?title=${encodeURIComponent(title)}`);
     if (!res.ok) throw new Error('Streaming search failed');
     const data = await res.json();
-    if (gen !== streamingGen) return; // stale response
+    if (gen !== streamingGen.get(overlay)) return; // stale response
     const html = streamingLinksHtml(data.options);
     if (!html) return;
     const row = document.createElement('div');
