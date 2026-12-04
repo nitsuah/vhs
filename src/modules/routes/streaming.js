@@ -10,7 +10,7 @@ async function streamingHandler(req, res) {
     res.json({ options });
   } catch (err) {
     console.error('[streaming] handler error:', err.message);
-    res.json({ options: [] });
+    res.status(500).json({ error: err.message, options: [] });
   }
 }
 

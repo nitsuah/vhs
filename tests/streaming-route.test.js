@@ -106,8 +106,9 @@ describe('streamingHandler', function() {
     await streamingHandler(req, res);
 
     expect(fetchMock).toHaveBeenCalledTimes(4);
-    const callArgs = fetchMock.mock.calls[0];
-    expect(callArgs[0]).toEqual(expect.stringContaining('Star%20Wars'));
+    for (let i = 0; i < 4; i++) {
+      expect(fetchMock.mock.calls[i][0]).toEqual(expect.stringContaining('Star%20Wars'));
+    }
     expect(res.json).toHaveBeenCalledWith({ options: [] });
   });
 
