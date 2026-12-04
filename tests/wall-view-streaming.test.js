@@ -123,6 +123,22 @@ describe('loadStreamingOptions', () => {
     expect(overlay.rows[0].innerHTML).toContain('https://example.com/new');
   });
 
+  it('keeps requests for different containers independent', async () => {
+    const pending = [];
+    const load = buildLoader(() => new Promise((resolve) => pending.push(resolve)), fakeDocument);
+    const trailer = fakeOverlay();
+    const detail = fakeOverlay();
+    const first = load('Trailer', trailer);
+    const second = load('Detail', detail);
+    pending[1](reply('https://example.com/detail'));
+    pending[0](reply('https://example.com/trailer'));
+    await Promise.all([first, second]);
+    expect(trailer.rows).toHaveLength(1);
+    expect(trailer.rows[0].innerHTML).toContain('https://example.com/trailer');
+    expect(detail.rows).toHaveLength(1);
+    expect(detail.rows[0].innerHTML).toContain('https://example.com/detail');
+  });
+
   it('has a container for the detail view in the markup', () => {
     const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'), 'utf8');
     expect(html).toContain('id="detail-streaming-links"');
