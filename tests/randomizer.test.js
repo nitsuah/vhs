@@ -2,12 +2,16 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 
 let pickRandomTape;
-beforeAll(async () => {
+beforeAll(() => {
   const source = fs.readFileSync(path.join(__dirname, '../public/js/modules/randomizer.js'), 'utf8');
-  const moduleUrl = `data:text/javascript;base64,${Buffer.from(source).toString('base64')}`;
-  ({ pickRandomTape } = await import(moduleUrl));
+  expect(source).toMatch(/^export function pickRandomTape/m);
+  const executable = source.replace(/^export function pickRandomTape/m, 'function pickRandomTape');
+  const sandbox = { module: { exports: {} }, Math };
+  vm.runInNewContext(`${executable}\nmodule.exports = { pickRandomTape };`, sandbox);
+  ({ pickRandomTape } = sandbox.module.exports);
 });
 
 describe('pickRandomTape', () => {
