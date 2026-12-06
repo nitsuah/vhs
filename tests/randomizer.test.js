@@ -1,6 +1,14 @@
 'use strict';
 
-const { pickRandomTape } = require('../public/js/modules/randomizer.js');
+const fs = require('node:fs');
+const path = require('node:path');
+
+let pickRandomTape;
+beforeAll(async () => {
+  const source = fs.readFileSync(path.join(__dirname, '../public/js/modules/randomizer.js'), 'utf8');
+  const moduleUrl = `data:text/javascript;base64,${Buffer.from(source).toString('base64')}`;
+  ({ pickRandomTape } = await import(moduleUrl));
+});
 
 describe('pickRandomTape', () => {
   it('returns the only eligible tape when rng returns 0', () => {
@@ -14,6 +22,22 @@ describe('pickRandomTape', () => {
       { rng: () => 0, excludeId: 'a' }
     );
     expect(result).toEqual({ id: 'b', title: 'Jaws' });
+  });
+
+  it('excludes all tapes sharing the previous title, not only the previous id', () => {
+    const result = pickRandomTape(
+      [{ id: 'a', title: 'Alien' }, { id: 'b', title: 'Alien' }, { id: 'c', title: 'Jaws' }],
+      { rng: () => 0, excludeId: 'a' }
+    );
+    expect(result).toEqual({ id: 'c', title: 'Jaws' });
+  });
+
+  it('does not exclude titles when excludeId is not found', () => {
+    const result = pickRandomTape(
+      [{ id: 'a', title: 'Alien' }, { id: 'b', title: 'Jaws' }],
+      { rng: () => 0, excludeId: 'missing' }
+    );
+    expect(result).toEqual({ id: 'a', title: 'Alien' });
   });
 
   it('filters out tapes with whitespace-only titles', () => {
