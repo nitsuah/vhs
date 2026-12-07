@@ -6,6 +6,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased] — 2026-09-11 → 2026-11-19
 
+- CI: add pull-request, weekly, and manual Semgrep and Gitleaks scans through the pinned shared security workflow.
+
 - Added: the tape detail view shows the same streaming links as the trailer view (#297).
 
 - Added: `GET /api/streaming?title=` looks for free copies of a title on Tubi, YouTube, Vimeo and Dailymotion. The trailer view shows them as links (#294).
