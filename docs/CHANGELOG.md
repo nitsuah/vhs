@@ -6,6 +6,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- Pages: pin the showcase `expand.js` script to an immutable commit with a subresource integrity hash.
 - Refactor (no behaviour change): split `src/server.js` so it only sets up the app and registers routes, with handlers in `src/modules/routes/` and startup in `src/modules/boot.js`; split `public/js/ui.js` into `public/js/ui/`; split `tests/server.test.js` by area. `npm run lint` now covers the new files (refs #279).
 
 - Added a deterministic `pickRandomTape()` helper that excludes all tapes sharing the previous title and supports injected randomness for tests. — 2026-09-11 → 2026-11-19
