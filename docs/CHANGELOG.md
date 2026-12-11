@@ -6,6 +6,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- Pages: pin the showcase `expand.js` script to an immutable commit with a subresource integrity hash.
 - Added a deterministic `pickRandomTape()` helper that excludes all tapes sharing the previous title and supports injected randomness for tests. — 2026-09-11 → 2026-11-19
 
 - CI: add pull-request, weekly, and manual Semgrep and Gitleaks scans through the pinned shared security workflow.
