@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "start": "node src/server.js",
-    "lint": "eslint src/server.js",
+    "lint": "eslint src/server.js src/modules/boot.js src/modules/routes/analytics.js src/modules/routes/auth.js src/modules/routes/fetch-image.js src/modules/routes/fill.js src/modules/routes/lookup.js src/modules/routes/ops.js src/modules/routes/scan.js src/modules/routes/share.js public/js/ui.js public/js/ui",
     "test": "NODE_ENV=test jest",
     "test:ui": "playwright test",
     "test:journeys": "playwright test --config config/playwright.journeys.config.js",
