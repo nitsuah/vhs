@@ -24,6 +24,7 @@ import './ui/export.js';
 import './ui/logs.js';
 import './ui/eggs.js';
 import './ui/collection.js';
+import './ui/random.js';
 
 export { setActiveTab, updateTabBadge, openDrawer, closeDrawer };
 
