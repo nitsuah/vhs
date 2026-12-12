@@ -6,14 +6,18 @@ import { pickRandomTape } from '../modules/randomizer.js';
 import { toast } from '../utils.js';
 
 // Remembered only for this page load (not persisted).
-let lastRandomId = null;
+let lastRandomTitle = null;
 
 export function randomTape() {
   const tapes = getInventory();
   // Avoid repeating the last title; if that leaves nothing (one title only), allow it.
-  const tape = pickRandomTape(tapes, { excludeId: lastRandomId }) || pickRandomTape(tapes);
+  let eligible = tapes;
+  if (lastRandomTitle) {
+    eligible = tapes.filter(t => t && t.title?.trim() !== lastRandomTitle);
+  }
+  const tape = pickRandomTape(eligible) || pickRandomTape(tapes);
   if (!tape) { toast('No tapes to pick from.'); return null; }
-  lastRandomId = tape.id;
+  lastRandomTitle = tape.title?.trim() || null;
   window.openDetail?.(tape.id);
   return tape;
 }
@@ -24,7 +28,9 @@ document.addEventListener('keydown', e => {
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
   if (document.body.dataset.tab === 'capture') return;
   // Not while a modal is open: it would replace the tape being edited.
-  if ([...document.querySelectorAll('.backdrop')].some(b => b.style.display === 'flex')) return;
+  // Use computed visibility (consistent with modals.js) so stylesheet-visible modals also block.
+  const isOpen = el => getComputedStyle(el).display !== 'none';
+  if ([...document.querySelectorAll('.backdrop')].some(isOpen)) return;
   e.preventDefault();
   randomTape();
 });
