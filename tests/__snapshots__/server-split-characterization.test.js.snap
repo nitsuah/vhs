@@ -340,7 +340,7 @@ exports[`fetch-image handler fetches an allowed image with redirects blocked 2`]
     "body": undefined,
     "method": undefined,
     "redirect": "error",
-    "url": "https://img.example.com:443/p.png?x=1",
+    "url": "https://img.example.com/p.png?x=1",
   },
 ]
 `;
