@@ -1,0 +1,98 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`redirects to the error page when the code exchange fails 1`] = `
+[
+  [
+    "OAuth callback error:",
+    "bad code",
+  ],
+]
+`;
+
+exports[`reports the current user and updates sharing 1`] = `
+{
+  "collection_public": true,
+  "share_slug": "kept",
+}
+`;
+
+exports[`reports the current user and updates sharing 2`] = `
+{
+  "collection_public": false,
+  "share_slug": null,
+}
+`;
+
+exports[`reports the current user and updates sharing 3`] = `
+[
+  {
+    "params": [
+      "u1",
+    ],
+    "text": "SELECT collection_public, share_slug FROM users WHERE id=$1",
+  },
+]
+`;
+
+exports[`scopes analytics updates to the signed-in owner 1`] = `
+[
+  {
+    "params": [
+      "accepted",
+      null,
+      null,
+      null,
+      null,
+      "job_1",
+      "u1",
+    ],
+    "text": "UPDATE scan_analytics SET action=$1, final_title=$2, final_year=$3, final_label=$4, imdb_id=$5 WHERE job_id=$6 AND owner_id = $7",
+  },
+]
+`;
+
+exports[`upserts the user and claims legacy rows for the designated owner 1`] = `
+[
+  {
+    "params": [
+      "u1",
+      "Owner@Example.com",
+      "Ann",
+      null,
+    ],
+    "text": "INSERT INTO users(id, email, display_name, avatar_url) VALUES ($1, $2, $3, $4) ON CONFLICT (id) DO UPDATE SET email = EXCLUDED.email, display_name = EXCLUDED.display_name, avatar_url = EXCLUDED.avatar_url",
+  },
+  {
+    "params": [
+      "u1",
+    ],
+    "text": "UPDATE tapes SET owner_id = $1 WHERE owner_id IS NULL",
+  },
+  {
+    "params": [
+      "u1",
+    ],
+    "text": "UPDATE upload_jobs SET owner_id = $1 WHERE owner_id IS NULL",
+  },
+  {
+    "params": [
+      "u1",
+    ],
+    "text": "UPDATE review_items SET owner_id = $1 WHERE owner_id IS NULL",
+  },
+  {
+    "params": [
+      "u1",
+    ],
+    "text": "UPDATE scan_analytics SET owner_id = $1 WHERE owner_id IS NULL",
+  },
+]
+`;
+
+exports[`upserts the user and claims legacy rows for the designated owner 2`] = `
+[
+  [
+    "✓ Claimed 3 legacy tapes for the designated legacy owner",
+  ],
+]
+`;

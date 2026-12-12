@@ -1,0 +1,693 @@
+{
+ "listeners": [
+  "window mousemove",
+  "window touchmove",
+  "window mouseup",
+  "window touchend",
+  "window touchcancel",
+  "#db-dot click",
+  "#empty-add click",
+  "#empty-clear click",
+  "#fbi-youtube-close click",
+  "#stats-chips click",
+  "#crop-frame mousedown",
+  "#crop-frame touchstart",
+  "document mousemove",
+  "document mouseup",
+  "document touchmove",
+  "document touchend",
+  "#crop-frame wheel",
+  "#crop-zoom input",
+  "#crop-save click",
+  "#crop-cancel click",
+  "#crop-reset click",
+  "#crop-rotate click",
+  "#crop-role-btn click",
+  "#m-crop click",
+  "#btn-confirm-all click",
+  "#btn-discard-all click",
+  "#btn-stop-proc click",
+  "#camera-select change",
+  "#btn-enable-cam click",
+  "#crop mousedown",
+  "#crop-handle mousedown",
+  "document mousemove",
+  "document mouseup",
+  "#crop touchstart",
+  "#crop-handle touchstart",
+  "document touchmove",
+  "document touchend",
+  "window resize",
+  "#bc-zoom-out click",
+  "#bc-zoom-in click",
+  "#btn-torch click",
+  "#btn-barcode click",
+  "#btn-cam-flip click",
+  "#btn-nocam-upload click",
+  "#vid-wrap click",
+  "#btn-upload click",
+  "#file-input change",
+  "#queue-strip click",
+  "#btn-cap click",
+  "#bulk-fill click",
+  "#tab-capture click",
+  "#tab-review click",
+  "#tab-collect click",
+  "document keydown",
+  "#btn-menu click",
+  "#btn-add-tape-mob click",
+  "#btn-settings-mob click",
+  "#btn-help-mob click",
+  "#btn-help click",
+  "#help-close click",
+  "#btn-eggs click",
+  "#eggs-close click",
+  "#btn-sound click",
+  "#btn-fullscreen click",
+  "#btn-settings click",
+  "#s-vision-backend change",
+  "#s-cancel click",
+  "#s-save click",
+  "#s-test-lookup click",
+  "#btn-find-local-ai click",
+  "#btn-health click",
+  "#health-retry click",
+  "#health-close click",
+  "#btn-add-tape click",
+  "#d-cancel click",
+  "#d-save click",
+  "#d-ebay click",
+  "#d-delete click",
+  "#del-cancel click",
+  "#del-ok click",
+  "#d-add-photo-file click",
+  "#d-photo-input change",
+  "#d-lookup click",
+  "#btn-crt click",
+  "#btn-import-mob click",
+  "#btn-export-mob click",
+  "#exp-json-mob click",
+  "#exp-csv-mob click",
+  "#exp-sell-mob click",
+  "#exp-drafts-mob click",
+  "#exp-print-mob click",
+  "#btn-import click",
+  "#import-input change",
+  "#btn-export click",
+  "document click",
+  "#exp-json click",
+  "#exp-csv click",
+  "#exp-sell click",
+  "#exp-drafts click",
+  "#exp-tags click",
+  "#exp-print click",
+  "#btn-logs click",
+  "#log-close click",
+  "document touchstart",
+  "#search input",
+  "#btn-search click",
+  "#sort-sel change",
+  "window mousemove",
+  "window touchmove",
+  "window mouseup",
+  "window touchend",
+  "window touchcancel",
+  "window mousemove",
+  "window touchmove",
+  "window mouseup",
+  "window touchend",
+  "window touchcancel",
+  "window mousemove",
+  "window touchmove",
+  "window mouseup",
+  "window touchend",
+  "window touchcancel",
+  "window mousemove",
+  "window touchmove",
+  "window mouseup",
+  "window touchend",
+  "window touchcancel",
+  "window mousemove",
+  "window touchmove",
+  "window mouseup",
+  "window touchend",
+  "window touchcancel",
+  "window mousemove",
+  "window touchmove",
+  "window mouseup",
+  "window touchend",
+  "window touchcancel",
+  "window mousemove",
+  "window touchmove",
+  "window mouseup",
+  "window touchend",
+  "window touchcancel",
+  "#zoom-slider input",
+  "#bulk-clear click",
+  "#bulk-apply click",
+  "#bulk-del click",
+  "#btn-wall click",
+  "document keydown"
+ ],
+ "globals": [
+  "_resetDetailTabs:function",
+  "addBarcodeCard:function",
+  "applyBulkStatus:function",
+  "applyCrop:function",
+  "capture:function",
+  "clearBulk:function",
+  "closeDrawer:function",
+  "deleteBulk:function",
+  "init:function",
+  "openCropOverlay:function",
+  "openDetail:function",
+  "openNewTapeModal:function",
+  "pinDetailPhoto:function",
+  "processQueue:function",
+  "quickFilter:function",
+  "removeDetailPhoto:function",
+  "renderDetailPhotos:function",
+  "renderInv:function",
+  "resetCrop:function",
+  "setActiveTab:function",
+  "setRevMsg:function",
+  "updateBulkBar:function",
+  "updateCount:function",
+  "updateTabBadge:function",
+  "zoomIn:function",
+  "zoomOut:function"
+ ],
+ "uiExports": [
+  "closeDrawer:function",
+  "openDrawer:function",
+  "setActiveTab:function",
+  "updateTabBadge:function"
+ ],
+ "initial": {
+  "tab": "collect",
+  "sound": "🔊 Sounds",
+  "wall": [
+   "📚 StacksUp",
+   "View: StacksUp. Click to change view"
+  ],
+  "zoom": "1",
+  "sort": "scanned_desc",
+  "accept": ".json,.csv",
+  "captureDisabled": true
+ },
+ "expJson": {
+  "name": "vhs-inventory.json",
+  "content": "[\n  {\n    \"id\": \"VHS-0001\",\n    \"title\": \"Jaws\",\n    \"year\": \"1985\",\n    \"label\": \"Vestron\",\n    \"format\": \"VHS\",\n    \"condition\": \"great\",\n    \"condition_notes\": \"sleeve \\\"worn\\\"\",\n    \"barcode\": \"\",\n    \"tags\": [\n      \"horror\",\n      \"classic\"\n    ],\n    \"status\": \"for_sale\",\n    \"scanned_at\": \"2026-01-02T03:04:05.000Z\",\n    \"value_low\": \"5\",\n    \"value_high\": \"12\",\n    \"imdb_id\": \"\",\n    \"photos\": [],\n    \"photo_thumbnail\": \"\",\n    \"photo_face\": null,\n    \"photo_spine\": null,\n    \"photo_crop\": null\n  },\n  {\n    \"id\": \"VHS-0002\",\n    \"title\": \"=Alien <b>\",\n    \"year\": \"1979\",\n    \"label\": \"Fox, Inc\",\n    \"format\": \"Betamax\",\n    \"condition\": \"poor\",\n    \"condition_notes\": \"\",\n    \"barcode\": \"\",\n    \"tags\": [],\n    \"status\": \"for_sale\",\n    \"scanned_at\": \"2026-01-02T03:04:05.000Z\",\n    \"value_low\": \"\",\n    \"value_high\": \"30\",\n    \"imdb_id\": \"\",\n    \"photos\": [],\n    \"photo_thumbnail\": \"\",\n    \"photo_face\": null,\n    \"photo_spine\": null,\n    \"photo_crop\": null\n  },\n  {\n    \"id\": \"VHS-0003\",\n    \"title\": \"Tron\",\n    \"year\": \"\",\n    \"label\": \"\",\n    \"format\": \"VHS\",\n    \"condition\": \"fair\",\n    \"condition_notes\": \"\",\n    \"barcode\": \"\",\n    \"tags\": [],\n    \"status\": \"in_collection\",\n    \"scanned_at\": \"2026-01-02T03:04:05.000Z\",\n    \"value_low\": \"\",\n    \"value_high\": \"\",\n    \"imdb_id\": \"\",\n    \"photos\": [],\n    \"photo_thumbnail\": \"\",\n    \"photo_face\": null,\n    \"photo_spine\": null,\n    \"photo_crop\": null\n  }\n]"
+ },
+ "expCsv": {
+  "name": "vhs-inventory.csv",
+  "content": "id,title,year,label,format,condition,condition_notes,barcode,value_low,value_high,status,scanned_at\n\"VHS-0001\",\"Jaws\",\"1985\",\"Vestron\",\"VHS\",\"great\",\"sleeve \"\"worn\"\"\",\"\",\"5\",\"12\",\"for_sale\",\"2026-01-02T03:04:05.000Z\"\n\"VHS-0002\",\"\t=Alien <b>\",\"1979\",\"Fox, Inc\",\"Betamax\",\"poor\",\"\",\"\",\"\",\"30\",\"for_sale\",\"2026-01-02T03:04:05.000Z\"\n\"VHS-0003\",\"Tron\",\"\",\"\",\"VHS\",\"fair\",\"\",\"\",\"\",\"\",\"in_collection\",\"2026-01-02T03:04:05.000Z\""
+ },
+ "expSell": {
+  "name": "vhs-for-sale.csv",
+  "content": "\"Title\",\"Year\",\"Label\",\"Format\",\"Condition\",\"Notes\",\"Barcode\",\"Est. Low ($)\",\"Est. High ($)\",\"eBay Condition\"\n\"Jaws\",\"1985\",\"Vestron\",\"VHS\",\"great\",\"sleeve \"\"worn\"\"\",\"\",\"5\",\"12\",\"Like New\"\n\"\t=Alien <b>\",\"1979\",\"Fox, Inc\",\"Betamax\",\"poor\",\"\",\"\",\"\",\"30\",\"For Parts or Not Working\""
+ },
+ "written": [
+  "<!DOCTYPE html><html><head><meta charset=\"UTF-8\"><title>Sell Drafts</title>\n<style>body{font-family:system-ui,sans-serif;margin:24px;color:#222;background:#f7f7f7}\nh1{margin-bottom:2px}p{color:#777;font-size:13px;margin-bottom:18px}\n.grid{display:flex;flex-direction:column;gap:14px;max-width:760px}\n.draft-card{background:#fff;border:1px solid #ddd;border-radius:8px;padding:14px 16px}\n.draft-id{font-family:monospace;font-size:10px;color:#999;margin-bottom:4px}\n.draft-title{font-weight:700;font-size:14px;margin-bottom:8px}\n.draft-desc{white-space:pre-wrap;font-family:inherit;font-size:12.5px;background:#fafafa;border:1px solid #eee;border-radius:5px;padding:8px 10px;margin:0 0 8px}\n.draft-copy{padding:6px 12px;background:#222;color:#fff;border:none;border-radius:5px;cursor:pointer;font-size:12px}\n.draft-copy.copied{background:#2a7}\n@media print{.draft-copy{display:none}}</style></head>\n<body><h1>Sell Drafts</h1><p>2 tapes marked For Sale — copy each listing into eBay or Mercari.</p>\n<div class=\"grid\"><div class=\"draft-card\">\n    <div class=\"draft-id\">VHS-0001</div>\n    <div class=\"draft-title\">Jaws 1985 Vestron VHS</div>\n    <pre class=\"draft-desc\">Jaws (1985) — Vestron\nLike new, minimal wear.\nSuggested price: $5–$12\nTags: horror, classic\nNotes: sleeve &quot;worn&quot;\nFrom a smoke-free home. Ships securely, fast combined shipping on multiple tapes.</pre>\n    <button class=\"draft-copy\" data-id=\"VHS-0001\">📋 Copy listing text</button>\n  </div><div class=\"draft-card\">\n    <div class=\"draft-id\">VHS-0002</div>\n    <div class=\"draft-title\">=Alien &lt;b&gt; 1979 Fox, Inc (Betamax)</div>\n    <pre class=\"draft-desc\">=Alien &lt;b&gt; (1979) — Fox, Inc\nFor parts/not working, or heavy wear — sold as-is.\nSuggested price: $30\nFrom a smoke-free home. Ships securely, fast combined shipping on multiple tapes.</pre>\n    <button class=\"draft-copy\" data-id=\"VHS-0002\">📋 Copy listing text</button>\n  </div></div>\n<script>\nfunction fallbackCopy(text){\n  var ta = document.createElement('textarea');\n  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';\n  document.body.appendChild(ta); ta.focus(); ta.select();\n  var ok = false;\n  try { ok = document.execCommand('copy'); } catch (e) { ok = false; }\n  document.body.removeChild(ta);\n  return ok;\n}\ndocument.querySelectorAll('.draft-copy').forEach(function(btn){\n  btn.addEventListener('click', function(){\n    var card = btn.closest('.draft-card');\n    var text = card.querySelector('.draft-title').textContent + '\\n\\n' + card.querySelector('.draft-desc').textContent;\n    function flash(ok){\n      btn.textContent = ok ? '✓ Copied' : '✗ Copy failed — select text manually';\n      btn.classList.toggle('copied', ok);\n      setTimeout(function(){ btn.textContent = '📋 Copy listing text'; btn.classList.remove('copied'); }, 1800);\n    }\n    if (navigator.clipboard && navigator.clipboard.writeText) {\n      navigator.clipboard.writeText(text).then(function(){ flash(true); }, function(){ flash(fallbackCopy(text)); });\n    } else {\n      flash(fallbackCopy(text));\n    }\n  });\n});\n</script>\n</body></html>",
+  "<!DOCTYPE html><html><head><meta charset=\"UTF-8\"><title>Price Tags</title>\n<style>@page{size:letter;margin:.4in}body{font-family:Arial,sans-serif;margin:0}\nbutton{margin-bottom:12px;padding:7px 18px;background:#222;color:#fff;border:none;border-radius:5px;cursor:pointer;font-size:13px}\n.grid{display:flex;flex-wrap:wrap;gap:8px}.tag{width:2.4in;border:1.5px dashed #aaa;padding:9px 11px;box-sizing:border-box;break-inside:avoid}\n.t-title{font-size:13px;font-weight:700;line-height:1.3;margin-bottom:3px}.t-meta{font-size:10px;color:#666;margin-bottom:6px}\n.t-price{font-size:22px;font-weight:900;color:#111}.t-id{font-size:9px;color:#bbb;margin-top:4px}\n@media print{button{display:none}}</style></head>\n<body><button onclick=\"window.print()\">🖨 Print</button><div class=\"grid\"><div class=\"tag\"><div class=\"t-title\">Jaws</div><div class=\"t-meta\">1985 · Vestron · great</div><div class=\"t-price\">$5–$12</div><div class=\"t-id\">VHS-0001</div></div><div class=\"tag\"><div class=\"t-title\">=Alien &lt;b&gt;</div><div class=\"t-meta\">1979 · Fox, Inc · poor</div><div class=\"t-price\">$30</div><div class=\"t-id\">VHS-0002</div></div></div></body></html>",
+  "<!DOCTYPE html><html><head><meta charset=\"UTF-8\"><title>VHS Inventory</title>\n<style>body{font-family:system-ui,sans-serif;margin:30px;color:#222}h1{margin-bottom:4px}p{color:#777;font-size:13px;margin-bottom:20px}\ntable{width:100%;border-collapse:collapse;font-size:13px}th{background:#222;color:#fff;padding:8px 10px;text-align:left}\ntr:hover{background:#f0f0f0!important}@media print{button{display:none}}</style></head>\n<body><h1>VHS Collection</h1><p>Exported 3/4/2026 · 3 tapes</p>\n<button onclick=\"window.print()\" style=\"margin-bottom:16px;padding:8px 18px;background:#222;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:13px\">🖨 Print</button>\n<table><tr><th>ID</th><th>Title</th><th>Year</th><th>Label</th><th>Condition</th><th>Est. Value</th><th>Tags</th></tr><tr style=\"background:#fff\">\n    <td style=\"padding:6px 10px;font-family:monospace;font-size:11px;color:#666\">VHS-0001</td>\n    <td style=\"padding:6px 10px;font-weight:600\">Jaws</td>\n    <td style=\"padding:6px 10px;color:#555\">1985</td>\n    <td style=\"padding:6px 10px;color:#555\">Vestron</td>\n    <td style=\"padding:6px 10px\">✅ Great</td>\n    <td style=\"padding:6px 10px;color:#2a7\">$5–$12</td>\n    <td style=\"padding:6px 10px;font-size:11px;color:#777\">horror, classic</td>\n  </tr><tr style=\"background:#f9f9f9\">\n    <td style=\"padding:6px 10px;font-family:monospace;font-size:11px;color:#666\">VHS-0002</td>\n    <td style=\"padding:6px 10px;font-weight:600\">=Alien &lt;b&gt;</td>\n    <td style=\"padding:6px 10px;color:#555\">1979</td>\n    <td style=\"padding:6px 10px;color:#555\">Fox, Inc</td>\n    <td style=\"padding:6px 10px\">❌ Poor</td>\n    <td style=\"padding:6px 10px;color:#2a7\">$?–$30</td>\n    <td style=\"padding:6px 10px;font-size:11px;color:#777\"></td>\n  </tr><tr style=\"background:#fff\">\n    <td style=\"padding:6px 10px;font-family:monospace;font-size:11px;color:#666\">VHS-0003</td>\n    <td style=\"padding:6px 10px;font-weight:600\">Tron</td>\n    <td style=\"padding:6px 10px;color:#555\"></td>\n    <td style=\"padding:6px 10px;color:#555\"></td>\n    <td style=\"padding:6px 10px\">⚠️ Fair</td>\n    <td style=\"padding:6px 10px;color:#2a7\"></td>\n    <td style=\"padding:6px 10px;font-size:11px;color:#777\"></td>\n  </tr></table></body></html>"
+ ],
+ "nothingForSale": {
+  "alerts": [
+   "No tapes marked For Sale."
+  ],
+  "written": 0,
+  "toasts": true
+ },
+ "imported": [
+  {
+   "method": "POST",
+   "path": "/api/tapes",
+   "body": {
+    "id": "VHS-0100",
+    "title": "Heat, the \"cut\"",
+    "year": "1995",
+    "label": "",
+    "format": "VHS",
+    "condition": "great",
+    "condition_notes": "ok",
+    "status": "for_sale",
+    "barcode": "",
+    "tags": [],
+    "value_low": "3",
+    "value_high": "",
+    "imdb_id": "",
+    "photos": [],
+    "photo_thumbnail": "",
+    "photo_face": null,
+    "photo_spine": null,
+    "photo_crop": null,
+    "scanned_at": "string"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/tapes",
+   "body": {
+    "id": "VHS-0101",
+    "title": "Clue",
+    "year": "",
+    "label": "",
+    "format": "VHS",
+    "condition": "great",
+    "condition_notes": "",
+    "status": "in_collection",
+    "barcode": "",
+    "tags": [],
+    "value_low": "",
+    "value_high": "",
+    "imdb_id": "",
+    "photos": [],
+    "photo_thumbnail": "",
+    "photo_face": null,
+    "photo_spine": null,
+    "photo_crop": null,
+    "scanned_at": "string"
+   }
+  }
+ ],
+ "settings": {
+  "noKey": "No OMDB key set",
+  "ok": "OK: 1999 · Warner · IMDB: tt0133093",
+  "localAi": "No local AI responded. Either nothing is running on these ports, or your browser blocked the connection for security (Chrome enforces Private Network Access checks that most local AI servers don't yet answer — Firefox does not enforce this, so it's worth trying there). You can also enter a custom URL above and try again.",
+  "storage": [
+   [
+    "vhs-api-provider",
+    "omdb"
+   ],
+   [
+    "vhs-fast-mode",
+    "true"
+   ],
+   [
+    "vhs-ollama-model",
+    "llava:7b"
+   ],
+   [
+    "vhs-ollama-url",
+    "/api/ollama"
+   ],
+   [
+    "vhs-omdb-key",
+    "k"
+   ]
+  ]
+ },
+ "healthOk": {
+  "health-db-msg": "Connected to Neon",
+  "health-ollama-msg": "Connected · a, b",
+  "health-vision-msg": "Ready · Llama 3.2 Vision · 7/10 free scans left today",
+  "health-remediation": ""
+ },
+ "healthBad": {
+  "health-db-msg": "Error: down",
+  "health-ollama-msg": "Unreachable: refused",
+  "health-vision-msg": "Not available here (Cloudflare deployment only)",
+  "health-remediation": "• DB: Check DATABASE_URL in .env and that Neon is reachable.• Ollama: Ensure the ollama container is running. Pull a model with \"ollama pull llava:7b\"."
+ },
+ "healthCapped": {
+  "health-db-msg": "Connected to Neon",
+  "health-ollama-msg": "Unreachable: unknown",
+  "health-vision-msg": "Daily free cap of 10 scans reached — resets 00:00 UTC",
+  "health-remediation": "• Ollama: Ensure the ollama container is running. Pull a model with \"ollama pull llava:7b\"."
+ },
+ "tapeLifecycle": {
+  "newId": "VHS-0004",
+  "confirm": "Delete \"Dune\"? This cannot be undone.",
+  "writes": [
+   "POST /api/tapes",
+   "PUT /api/tapes/VHS-0004",
+   "DELETE /api/tapes/VHS-0004"
+  ],
+  "saved": {
+   "id": "VHS-0004",
+   "title": "Dune",
+   "year": "",
+   "label": "",
+   "format": "VHS",
+   "barcode": "",
+   "value_low": "4",
+   "value_high": "9",
+   "condition": "good",
+   "status": "in_collection",
+   "sold_price": "",
+   "condition_notes": "",
+   "tags": [],
+   "scanned_at": "string"
+  }
+ },
+ "logRow": "<span style=\"color:#444\">05:06:07</span> <span style=\"color:#c8a040\">&lt;hello&gt;</span>",
+ "interactions": [
+  [
+   "capture tab",
+   {
+    "tab": "capture",
+    "body": "",
+    "drawer": "",
+    "help": "none",
+    "eggs": "none",
+    "wall": "📚 StacksUp",
+    "sound": "🔊 Sounds",
+    "detail": [
+     "main"
+    ],
+    "zoom": "1",
+    "storage": []
+   }
+  ],
+  [
+   "collect tab",
+   {
+    "tab": "collect",
+    "body": "",
+    "drawer": "",
+    "help": "none",
+    "eggs": "none",
+    "wall": "📚 StacksUp",
+    "sound": "🔊 Sounds",
+    "detail": [
+     "main"
+    ],
+    "zoom": "1",
+    "storage": []
+   }
+  ],
+  [
+   "drawer open",
+   {
+    "tab": "collect",
+    "body": "",
+    "drawer": "open",
+    "help": "none",
+    "eggs": "none",
+    "wall": "📚 StacksUp",
+    "sound": "🔊 Sounds",
+    "detail": [
+     "main"
+    ],
+    "zoom": "1",
+    "storage": []
+   }
+  ],
+  [
+   "escape",
+   {
+    "tab": "collect",
+    "body": "",
+    "drawer": "",
+    "help": "none",
+    "eggs": "none",
+    "wall": "📚 StacksUp",
+    "sound": "🔊 Sounds",
+    "detail": [
+     "main"
+    ],
+    "zoom": "1",
+    "storage": []
+   }
+  ],
+  [
+   "help",
+   {
+    "tab": "collect",
+    "body": "",
+    "drawer": "",
+    "help": "flex",
+    "eggs": "none",
+    "wall": "📚 StacksUp",
+    "sound": "🔊 Sounds",
+    "detail": [
+     "main"
+    ],
+    "zoom": "1",
+    "storage": []
+   }
+  ],
+  [
+   "eggs",
+   {
+    "tab": "collect",
+    "body": "",
+    "drawer": "",
+    "help": "none",
+    "eggs": "flex",
+    "wall": "📚 StacksUp",
+    "sound": "🔊 Sounds",
+    "detail": [
+     "main"
+    ],
+    "zoom": "1",
+    "storage": []
+   }
+  ],
+  [
+   "sound off",
+   {
+    "tab": "collect",
+    "body": "",
+    "drawer": "",
+    "help": "none",
+    "eggs": "none",
+    "wall": "📚 StacksUp",
+    "sound": "🔇 Sounds Off",
+    "detail": [
+     "main"
+    ],
+    "zoom": "1",
+    "storage": [
+     [
+      "vhs-sound",
+      "false"
+     ]
+    ]
+   }
+  ],
+  [
+   "crt",
+   {
+    "tab": "collect",
+    "body": "crt-on",
+    "drawer": "",
+    "help": "none",
+    "eggs": "none",
+    "wall": "📚 StacksUp",
+    "sound": "🔇 Sounds Off",
+    "detail": [
+     "main"
+    ],
+    "zoom": "1",
+    "storage": [
+     [
+      "vhs-crt",
+      "1"
+     ],
+     [
+      "vhs-sound",
+      "false"
+     ]
+    ]
+   }
+  ],
+  [
+   "wall 0",
+   {
+    "tab": "collect",
+    "body": "crt-on",
+    "drawer": "",
+    "help": "none",
+    "eggs": "none",
+    "wall": "⊠ Spines",
+    "sound": "🔇 Sounds Off",
+    "detail": [
+     "main"
+    ],
+    "zoom": "1",
+    "storage": [
+     [
+      "vhs-crt",
+      "1"
+     ],
+     [
+      "vhs-sound",
+      "false"
+     ],
+     [
+      "vhs-wall-mode",
+      "2"
+     ]
+    ]
+   }
+  ],
+  [
+   "wall 1",
+   {
+    "tab": "collect",
+    "body": "crt-on",
+    "drawer": "",
+    "help": "none",
+    "eggs": "none",
+    "wall": "⊟ Covers",
+    "sound": "🔇 Sounds Off",
+    "detail": [
+     "main"
+    ],
+    "zoom": "1",
+    "storage": [
+     [
+      "vhs-crt",
+      "1"
+     ],
+     [
+      "vhs-sound",
+      "false"
+     ],
+     [
+      "vhs-wall-mode",
+      "3"
+     ]
+    ]
+   }
+  ],
+  [
+   "wall 2",
+   {
+    "tab": "collect",
+    "body": "crt-on",
+    "drawer": "",
+    "help": "none",
+    "eggs": "none",
+    "wall": "📋 Table",
+    "sound": "🔇 Sounds Off",
+    "detail": [
+     "main"
+    ],
+    "zoom": "1",
+    "storage": [
+     [
+      "vhs-crt",
+      "1"
+     ],
+     [
+      "vhs-sound",
+      "false"
+     ],
+     [
+      "vhs-wall-mode",
+      "0"
+     ]
+    ]
+   }
+  ],
+  [
+   "wall 3",
+   {
+    "tab": "collect",
+    "body": "crt-on",
+    "drawer": "",
+    "help": "none",
+    "eggs": "none",
+    "wall": "📚 StacksUp",
+    "sound": "🔇 Sounds Off",
+    "detail": [
+     "main"
+    ],
+    "zoom": "1",
+    "storage": [
+     [
+      "vhs-crt",
+      "1"
+     ],
+     [
+      "vhs-sound",
+      "false"
+     ],
+     [
+      "vhs-wall-mode",
+      "1"
+     ]
+    ]
+   }
+  ],
+  [
+   "zoom and sort",
+   {
+    "tab": "collect",
+    "body": "crt-on",
+    "drawer": "",
+    "help": "none",
+    "eggs": "none",
+    "wall": "📚 StacksUp",
+    "sound": "🔇 Sounds Off",
+    "detail": [
+     "main"
+    ],
+    "zoom": "2.5",
+    "storage": [
+     [
+      "vhs-collection-zoom",
+      "2.5"
+     ],
+     [
+      "vhs-crt",
+      "1"
+     ],
+     [
+      "vhs-sort",
+      "scanned_asc"
+     ],
+     [
+      "vhs-sound",
+      "false"
+     ],
+     [
+      "vhs-wall-mode",
+      "1"
+     ]
+    ]
+   }
+  ],
+  [
+   "detail tab",
+   {
+    "tab": "collect",
+    "body": "crt-on",
+    "drawer": "",
+    "help": "none",
+    "eggs": "none",
+    "wall": "📚 StacksUp",
+    "sound": "🔇 Sounds Off",
+    "detail": [
+     "details"
+    ],
+    "zoom": "2.5",
+    "storage": [
+     [
+      "vhs-collection-zoom",
+      "2.5"
+     ],
+     [
+      "vhs-crt",
+      "1"
+     ],
+     [
+      "vhs-sort",
+      "scanned_asc"
+     ],
+     [
+      "vhs-sound",
+      "false"
+     ],
+     [
+      "vhs-wall-mode",
+      "1"
+     ]
+    ]
+   }
+  ]
+ ]
+}

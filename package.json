@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "start": "node src/server.js",
-    "lint": "eslint src/server.js",
+    "lint": "eslint src/server.js src/modules/boot.js src/modules/routes/analytics.js src/modules/routes/auth.js src/modules/routes/fetch-image.js src/modules/routes/fill.js src/modules/routes/lookup.js src/modules/routes/ops.js src/modules/routes/scan.js src/modules/routes/share.js public/js/ui.js public/js/ui",
     "test": "NODE_ENV=test jest",
     "test:ui": "playwright test",
     "test:journeys": "playwright test --config config/playwright.journeys.config.js",
@@ -18,7 +18,8 @@
     "http-proxy-middleware": "^2.0.12",
     "jsonwebtoken": "^9.0.2",
     "pg": "^8.11.3",
-    "serverless-http": "^3.2.0"
+    "serverless-http": "^3.2.0",
+    "undici": "^6.29.2"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.0",
