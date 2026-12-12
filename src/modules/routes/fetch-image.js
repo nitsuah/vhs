@@ -3,6 +3,7 @@
 
 const { isPrivateAddress } = require('../ip-guard');
 const { serverError } = require('../http-errors');
+const { publicOnlyDispatcher } = require('../public-only-dispatcher');
 
 async function fetchImageHandler(req, res) {
   const rawUrl = req.query.url;
@@ -27,8 +28,6 @@ async function fetchImageHandler(req, res) {
   // 5. Validate hostname (URL has already normalised numeric IPv4 forms)
   if (host === 'localhost' || host.endsWith('.local') || host.endsWith('.internal')) return refuse();
   if (/^[0-9.]+$/.test(host) && isPrivateAddress(host)) return refuse();
-  // 5b. Explicit IPv6 private/reserved addresses (URL.hostname returns unbracketed form)
-  if (host === '::1' || host.startsWith('fe80:') || host.startsWith('fc00:') || host.startsWith('fd00:')) return refuse();
   // 6. Validate port ('' is the scheme default)
   if (target.port && target.port !== '80' && target.port !== '443') return refuse();
   // 7. Host allowlist
@@ -47,7 +46,7 @@ async function fetchImageHandler(req, res) {
   // 9. All checks passed
   // redirect:'error' is required: without it a redirect to a private IP bypasses all checks above
   try {
-    const r = await fetch(target.href, { signal: AbortSignal.timeout(15000), redirect: 'error' });
+    const r = await fetch(target.href, { signal: AbortSignal.timeout(15000), redirect: 'error', dispatcher: publicOnlyDispatcher });
     if (!r.ok) return res.status(404).json({ error: 'image not found' });
     const buf = await r.arrayBuffer();
     const b64 = Buffer.from(buf).toString('base64');
