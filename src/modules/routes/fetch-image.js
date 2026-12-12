@@ -27,6 +27,8 @@ async function fetchImageHandler(req, res) {
   // 5. Validate hostname (URL has already normalised numeric IPv4 forms)
   if (host === 'localhost' || host.endsWith('.local') || host.endsWith('.internal')) return refuse();
   if (/^[0-9.]+$/.test(host) && isPrivateAddress(host)) return refuse();
+  // 5b. Explicit IPv6 private/reserved addresses (URL.hostname returns unbracketed form)
+  if (host === '::1' || host.startsWith('fe80:') || host.startsWith('fc00:') || host.startsWith('fd00:')) return refuse();
   // 6. Validate port ('' is the scheme default)
   if (target.port && target.port !== '80' && target.port !== '443') return refuse();
   // 7. Host allowlist
