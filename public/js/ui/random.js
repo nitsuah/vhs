@@ -10,9 +10,9 @@ let lastRandomId = null;
 
 export function randomTape() {
   const tapes = getInventory();
-  // Avoid repeating the last pick; if that leaves nothing (one tape only), allow it.
-  const eligible = tapes.filter(t => t && t.id !== lastRandomId);
-  const tape = pickRandomTape(eligible) || pickRandomTape(tapes);
+  // Avoid repeating the last pick's title (pickRandomTape excludes every tape
+  // titled like lastRandomId); if that leaves nothing, allow a repeat.
+  const tape = pickRandomTape(tapes, { excludeId: lastRandomId }) || pickRandomTape(tapes);
   if (!tape) { toast('No tapes to pick from.'); return null; }
   lastRandomId = tape.id;
   if (typeof window.openDetail !== 'function') {

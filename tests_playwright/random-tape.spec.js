@@ -31,6 +31,22 @@ test('a second r never repeats the previous title', async ({ page }) => {
   await expect(page.locator('#d-title')).not.toHaveValue(first);
 });
 
+test('a second r skips every tape sharing the previous title', async ({ page }) => {
+  await open(page, [
+    makeTape({ id: 'VHS-0001', title: 'Alien' }),
+    makeTape({ id: 'VHS-0002', title: 'Alien' }),
+    makeTape({ id: 'VHS-0003', title: 'Jaws' }),
+  ]);
+  await page.keyboard.press('r');
+  await expect(page.locator('#m-detail')).toBeVisible({ timeout: 3000 });
+  const first = await page.locator('#d-title').inputValue();
+  await page.click('#d-cancel');
+  await expect(page.locator('#m-detail')).toBeHidden({ timeout: 2000 });
+  await page.keyboard.press('r');
+  await expect(page.locator('#m-detail')).toBeVisible({ timeout: 3000 });
+  await expect(page.locator('#d-title')).toHaveValue(first === 'Alien' ? 'Jaws' : 'Alien');
+});
+
 test('r is ignored while the detail modal is open', async ({ page }) => {
   await open(page, TWO_TAPES);
   await page.keyboard.press('r');
