@@ -23,5 +23,17 @@
     "VISION_DAILY_CAP": "200",
     "USER_DAILY_SCAN_CAP": "20",
     "USER_DAILY_LOOKUP_CAP": "200"
+  },
+  // Workers Builds preview deploys (non-main branches). Preview-safe values:
+  // vision and per-user caps are 0 so previews never spend Workers AI quota.
+  "previews": {
+    "vars": {
+      "NODE_ENV": "production",
+      "VISION_BACKEND": "workers-ai",
+      "VISION_DAILY_CAP": "0",
+      "USER_DAILY_SCAN_CAP": "0",
+      "USER_DAILY_LOOKUP_CAP": "20"
+    },
+    "ai": { "binding": "AI" }
   }
 }
