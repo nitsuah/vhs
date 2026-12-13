@@ -23,7 +23,7 @@ export function randomTape() {
 }
 
 document.addEventListener('keydown', e => {
-  if (e.key !== 'r' || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key.toLowerCase() !== 'r' || e.ctrlKey || e.metaKey || e.altKey) return;
   const tag = document.activeElement?.tagName;
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
   if (document.body.dataset.tab === 'capture') return;
