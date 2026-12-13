@@ -5,7 +5,7 @@ jest.mock('../src/modules/db', () => ({ pool: { query: jest.fn().mockResolvedVal
 // GHSA-jj2p-pj69-3x7w: lookups spend server OMDB/TMDB keys and Ollama compute,
 // so they need auth plus a tight per-user limit (tighter than the default).
 describe('lookup routes: auth and per-user rate limit', () => {
-  let server, base, cookie;
+  let server, base, cookieA, cookieB;
   beforeAll(async () => {
     jest.resetModules();
     delete process.env.AUTH_DISABLED;
@@ -13,7 +13,8 @@ describe('lookup routes: auth and per-user rate limit', () => {
     process.env.GOOGLE_CLIENT_SECRET = 'secret';
     process.env.JWT_SECRET = 'test-jwt-secret';
     const { mintJWT } = require('../src/modules/auth');
-    cookie = `vhs_token=${mintJWT({ sub: 'user-a', email: 'a@example.test' })}`;
+    cookieA = `vhs_token=${mintJWT({ sub: 'user-a', email: 'a@example.test' })}`;
+    cookieB = `vhs_token=${mintJWT({ sub: 'user-b', email: 'b@example.test' })}`;
     const { app } = require('../src/server');
     await new Promise(r => { server = app.listen(0, '127.0.0.1', r); });
     base = `http://127.0.0.1:${server.address().port}`;
@@ -26,17 +27,32 @@ describe('lookup routes: auth and per-user rate limit', () => {
     process.env.AUTH_DISABLED = '1';
   });
 
+  // No title: the handler answers 400 locally without any upstream call.
+  const lookup = cookie => fetch(base + '/api/lookup', { headers: { cookie } });
+
   it('rejects anonymous lookups with 401', async () => {
     expect((await fetch(base + '/api/lookup?title=Alien')).status).toBe(401);
     expect((await fetch(base + '/api/lookup/barcode/012345678905')).status).toBe(401);
   });
 
-  it('rate limits a signed-in user well below the default 100/min', async () => {
-    const statuses = [];
-    for (let i = 0; i < 40; i++) {
-      // No title: handler answers 400 locally without any upstream call.
-      statuses.push((await fetch(base + '/api/lookup', { headers: { cookie } })).status);
-    }
-    expect(statuses).toContain(429);
+  it('allows 20 per user per minute, then answers 429 with a JSON body', async () => {
+    for (let i = 0; i < 20; i++) expect((await lookup(cookieA)).status).toBe(400);
+    const res = await lookup(cookieA);
+    expect(res.status).toBe(429);
+    expect(res.headers.get('content-type')).toMatch(/json/);
+    const body = await res.json();
+    expect(body.error).toBe('rate_limited');
+    expect(body.retryAfter).toBeGreaterThanOrEqual(1);
+    expect(Number(res.headers.get('retry-after'))).toBe(body.retryAfter);
+    expect(body.message).toMatch(/try again in \d+s/);
+  });
+
+  it('shares the budget with the barcode route for the same user', async () => {
+    const res = await fetch(base + '/api/lookup/barcode/012345678905', { headers: { cookie: cookieA } });
+    expect(res.status).toBe(429);
+  });
+
+  it('does not throttle a second signed-in user on the same IP', async () => {
+    expect((await lookup(cookieB)).status).toBe(400);
   });
 });

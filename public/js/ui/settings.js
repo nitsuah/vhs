@@ -94,7 +94,7 @@ document.getElementById('s-test-lookup')?.addEventListener('click', async () => 
     const res = await fetch(`/api/lookup?title=The%20Matrix&provider=${provider}`, {
       headers: provider === 'tmdb' ? { 'x-tmdb-key': tmdbKey } : { 'x-omdb-key': omdbKey }
     });
-    const data = await res.json();
+    const data = await res.json().catch(() => ({ error: `HTTP ${res.status}` }));
     if (data.error) {
       resultEl.textContent = `Failed: ${data.reasons ? JSON.stringify(data.reasons) : data.message || data.error}`;
       resultEl.style.color = 'var(--red)';

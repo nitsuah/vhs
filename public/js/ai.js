@@ -439,7 +439,7 @@ export async function lookupBarcode(code){
     if(!res.ok){
       const d=await res.json().catch(()=>null);
       const detail = d?.reasons ? describeServerReasons(d.reasons, [['upcitemdb','UPCItemDB'],['openlibrary','Open Library']]) : null;
-      _lastLookupFailure = d?.error==='daily_limit' ? d.message
+      _lastLookupFailure = (d?.error==='daily_limit' || d?.error==='rate_limited') ? d.message
         : detail ? `No match for ${code} — ${detail}` : `No match for ${code}`;
       return null;
     }

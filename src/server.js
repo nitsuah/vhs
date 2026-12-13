@@ -145,6 +145,14 @@ app.post('/api/tapes/:id/valuate', valuateLimiter, requireAuth, valuateTapeHandl
 const lookupLimiter = rateLimit({
   windowMs: 60 * 1000, max: 20, standardHeaders: true, legacyHeaders: false,
   keyGenerator: req => req.user?.sub || rateLimit.ipKeyGenerator?.(req.ip) || req.ip,
+  handler: (req, res, _next, options) => {
+    const retryAfter = Math.max(1, Math.ceil((req.rateLimit?.resetTime ? req.rateLimit.resetTime - Date.now() : options.windowMs) / 1000));
+    res.set('Retry-After', String(retryAfter));
+    res.status(options.statusCode).json({
+      error: 'rate_limited', retryAfter,
+      message: `Too many lookups, try again in ${retryAfter}s`,
+    });
+  },
 });
 app.get('/api/lookup/barcode/:code', defaultLimiter, requireAuth, lookupLimiter, barcodeLookupHandler);
 app.get('/api/lookup', defaultLimiter, requireAuth, lookupLimiter, titleLookupHandler);
