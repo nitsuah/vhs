@@ -144,7 +144,8 @@ app.post('/api/tapes/:id/valuate', valuateLimiter, requireAuth, valuateTapeHandl
 // tighter budget than other routes, counted per signed-in user (per IP in open mode).
 const lookupLimiter = rateLimit({
   windowMs: 60 * 1000, max: 20, standardHeaders: true, legacyHeaders: false,
-  keyGenerator: req => req.user?.sub || rateLimit.ipKeyGenerator?.(req) || req.ip,
+  // ipKeyGenerator (express-rate-limit >= 8) takes the IP string, not req; it is absent in 7.x.
+  keyGenerator: req => req.user?.sub || rateLimit.ipKeyGenerator?.(req.ip) || req.ip,
   handler: (req, res, _next, options) => {
     const retryAfter = Math.max(1, Math.ceil((req.rateLimit?.resetTime ? req.rateLimit.resetTime - Date.now() : options.windowMs) / 1000));
     res.set('Retry-After', String(retryAfter));
