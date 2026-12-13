@@ -6,7 +6,10 @@ jest.mock('../src/modules/db', () => ({ pool: { query: jest.fn().mockResolvedVal
 // so they need auth plus a tight per-user limit (tighter than the default).
 describe('lookup routes: auth and per-user rate limit', () => {
   let server, base, cookieA, cookieB;
+  const ENV_KEYS = ['AUTH_DISABLED', 'GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'JWT_SECRET'];
+  const savedEnv = {};
   beforeAll(async () => {
+    for (const k of ENV_KEYS) savedEnv[k] = process.env[k];
     jest.resetModules();
     delete process.env.AUTH_DISABLED;
     process.env.GOOGLE_CLIENT_ID = 'id';
@@ -21,10 +24,11 @@ describe('lookup routes: auth and per-user rate limit', () => {
   });
   afterAll(async () => {
     await new Promise(r => server.close(r));
-    delete process.env.GOOGLE_CLIENT_ID;
-    delete process.env.GOOGLE_CLIENT_SECRET;
-    delete process.env.JWT_SECRET;
-    process.env.AUTH_DISABLED = '1';
+    // Put back what the suite found; delete only what was unset before.
+    for (const k of ENV_KEYS) {
+      if (savedEnv[k] === undefined) delete process.env[k];
+      else process.env[k] = savedEnv[k];
+    }
   });
 
   // No title: the handler answers 400 locally without any upstream call.
