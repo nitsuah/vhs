@@ -6,19 +6,21 @@ import { pickRandomTape } from '../modules/randomizer.js';
 import { toast } from '../utils.js';
 
 // Remembered only for this page load (not persisted).
-let lastRandomTitle = null;
+let lastRandomId = null;
 
 export function randomTape() {
   const tapes = getInventory();
-  // Avoid repeating the last title; if that leaves nothing (one title only), allow it.
-  let eligible = tapes;
-  if (lastRandomTitle) {
-    eligible = tapes.filter(t => t && t.title?.trim() !== lastRandomTitle);
-  }
+  // Avoid repeating the last pick; if that leaves nothing (one tape only), allow it.
+  const eligible = tapes.filter(t => t && t.id !== lastRandomId);
   const tape = pickRandomTape(eligible) || pickRandomTape(tapes);
   if (!tape) { toast('No tapes to pick from.'); return null; }
-  lastRandomTitle = tape.title?.trim() || null;
-  window.openDetail?.(tape.id);
+  lastRandomId = tape.id;
+  if (typeof window.openDetail !== 'function') {
+    console.error('randomTape: window.openDetail is not available');
+    toast('Could not open the tape detail.', 'err');
+    return tape;
+  }
+  window.openDetail(tape.id);
   return tape;
 }
 

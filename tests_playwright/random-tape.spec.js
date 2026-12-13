@@ -46,3 +46,30 @@ test('r on an empty collection shows a toast and opens no modal', async ({ page 
   await expect(page.locator('#toast-wrap')).toContainText('No tapes to pick from.', { timeout: 3000 });
   await expect(page.locator('#m-detail')).toBeHidden();
 });
+
+test('with a single tape a second r falls back to the same tape', async ({ page }) => {
+  await open(page, [makeTape({ id: 'VHS-0001', title: 'Alien' })]);
+  await page.keyboard.press('r');
+  await expect(page.locator('#m-detail')).toBeVisible({ timeout: 3000 });
+  await expect(page.locator('#d-title')).toHaveValue('Alien');
+  await page.click('#d-cancel');
+  await expect(page.locator('#m-detail')).toBeHidden({ timeout: 2000 });
+  await page.keyboard.press('r');
+  await expect(page.locator('#m-detail')).toBeVisible({ timeout: 3000 });
+  await expect(page.locator('#d-title')).toHaveValue('Alien');
+});
+
+test('Shift+R (uppercase) also opens a random tape', async ({ page }) => {
+  await open(page, TWO_TAPES);
+  await page.keyboard.press('Shift+R');
+  await expect(page.locator('#m-detail')).toBeVisible({ timeout: 3000 });
+  await expect(page.locator('#d-title')).toHaveValue(/^(Alien|Jaws)$/);
+});
+
+test('r shows an error toast when the detail opener is missing', async ({ page }) => {
+  await open(page, TWO_TAPES);
+  await page.evaluate(() => { delete window.openDetail; });
+  await page.keyboard.press('r');
+  await expect(page.locator('#toast-wrap')).toContainText('Could not open the tape detail.', { timeout: 3000 });
+  await expect(page.locator('#m-detail')).toBeHidden();
+});
