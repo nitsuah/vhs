@@ -142,7 +142,7 @@ async function processJobs() {
         "UPDATE upload_jobs SET status='failed', error=$1, updated_at=$2, retry_count=retry_count+1 WHERE id=$3",
         [err.message, new Date().toISOString(), job.id]
       );
-      console.warn(`✗ Job ${job.id} failed (will retry):`, err.message);
+      console.warn('✗ Job %s failed (will retry): %s', job.id, err.message);
     }
   } catch (err) {
     console.warn('Worker error:', err.message);

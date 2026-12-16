@@ -47,6 +47,7 @@ const { analyticsOutcomeHandler } = require('./modules/routes/analytics');
 const { startServer } = require('./modules/boot');
 
 // ── App setup ──────────────────────────────────────────────────────────────────
+// nosemgrep: javascript.express.security.audit.express-check-csurf-middleware-usage.express-check-csurf-middleware-usage — auth cookie vhs_token is SameSite-restricted (see CSRF notes below)
 const app = express();
 // vhs#203: on every response, Express-served or forwarded by the Worker. Hosted static files get the same pair from public/_headers.
 app.use((req, res, next) => {

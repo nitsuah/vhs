@@ -7,6 +7,7 @@ let server;
 let baseUrl;
 
 test.beforeAll(async () => {
+  // nosemgrep: javascript.express.security.audit.express-check-csurf-middleware-usage.express-check-csurf-middleware-usage — test-only static server
   const app = express();
   app.use(express.static(path.resolve(__dirname, '../public')));
   await new Promise((resolve, reject) => {

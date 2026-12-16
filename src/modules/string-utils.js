@@ -1,5 +1,6 @@
 // ── STRING UTILITIES ──────────────────────────────────────────────────────────
 const MAX_LEVENSHTEIN_INPUT = 512;
+const GENERIC_MEDIA_TERM = /\b(?:movie|film|title|video|tape)\b/i;
 
 function levenshteinDistance(s1, s2) {
   // Clamp inputs to MAX_LEVENSHTEIN_INPUT via Math.min so CodeQL sees bounded lengths.
@@ -76,7 +77,7 @@ function normalizeTitleForLookup(title) {
   s = s.replace(/\d+\s*v(?:g|er|ersion)?[\s\d.]*/gi, '').trim();
 
   // If result is empty but original had a generic media term, default to "movie"
-  if (!s && ['movie', 'film', 'title', 'video', 'tape'].some(t => new RegExp(`\\b${t}\\b`, 'i').test(title))) {
+  if (!s && GENERIC_MEDIA_TERM.test(title)) {
     return 'movie';
   }
 
