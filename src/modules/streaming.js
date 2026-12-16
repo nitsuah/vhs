@@ -62,7 +62,7 @@ async function searchPlatform(platform, title) {
     };
     return { platform: platform.name, url: urls[platform.name], type: platform.type };
   } catch (err) {
-    console.warn(`[streaming] ${platform.name} search failed:`, err.message);
+    console.warn('[streaming] %s search failed: %s', platform.name, err.message);
     return null;
   }
 }

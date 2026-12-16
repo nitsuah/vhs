@@ -53,6 +53,7 @@ async function runMigrations(bundled) {
   const applied = new Set(rows.map(r => r.version));
   for (const file of files) {
     if (applied.has(file)) { console.log(`  ↷ ${file}`); continue; }
+    // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal — file is a readdirSync entry of the fixed migrations dir
     const sql = sources ? sources.get(file) : fs.readFileSync(path.join(migrationsDir, file), 'utf8');
     await pool.query(sql);
     await pool.query('INSERT INTO schema_migrations(version,applied_at) VALUES($1,$2)', [file, new Date().toISOString()]);
