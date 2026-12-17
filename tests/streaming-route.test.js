@@ -1,6 +1,6 @@
 'use strict';
 
-const { streamingHandler } = require('../src/modules/routes/streaming');
+const { streamingHandler, _clearStreamingCache } = require('../src/modules/routes/streaming');
 
 function mockRequest(query = {}, body = {}, headers = {}) {
   return {
@@ -14,12 +14,14 @@ function mockResponse() {
   const res = {};
   res.status = jest.fn().mockReturnThis();
   res.json = jest.fn().mockImplementation(() => {});
+  res.set = jest.fn().mockReturnThis();
   return res;
 }
 
 describe('streamingHandler', function() {
   beforeEach(function() {
     jest.clearAllMocks();
+    _clearStreamingCache();
   });
 
   it('returns 400 when title is missing', async function() {

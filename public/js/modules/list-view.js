@@ -1,7 +1,7 @@
 // ── LIST VIEW RENDER ──────────────────────────────────────────────────────────
 import { getInventory, getSelectedId, getSelectedIds, getWallMode, getIsReadOnly, getColFilters } from './inventory-state.js';
 import { getFiltered } from './filtering.js';
-import { esc, _cropStyle, _eggAttrs, statusLabel, renderTagChips } from './render-helpers.js';
+import { esc, _cropStyle, _eggAttrs, statusLabel, renderTagChips, rateLimitNote } from './render-helpers.js';
 import { openDetail as openDetailModal, renderDetailPhotos, initTagChips } from './detail-modal.js';
 import { renderWall } from './wall-view.js';
 import { attachCardInteraction } from './selection.js';
@@ -113,6 +113,8 @@ async function searchYoutubeTrailer(title, container, fbiOverlay) {
   
   try {
     const res = await fetch(`/api/trailer?title=${encodeURIComponent(title)}`);
+    const limited = rateLimitNote(res);
+    if (limited) { if (loading) loading.textContent = limited; return; }
     if (!res.ok) throw new Error('Search failed');
     
     const data = await res.json();

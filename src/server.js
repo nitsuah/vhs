@@ -31,6 +31,7 @@ const {
 const { valuatePreviewHandler, valuateTapeHandler } = require('./modules/routes/valuate');
 const { trailerHandler } = require('./modules/routes/trailer');
 const { streamingHandler } = require('./modules/routes/streaming');
+const { createPublicMetaLimiter } = require('./modules/routes/public-meta');
 const { reviewCreateHandler, reviewPendingHandler, reviewDeleteHandler } = require('./modules/routes/review');
 const {
   jobStatusHandler, jobInflightHandler, jobRetryFailedHandler, jobRetryHandler, jobGetHandler, jobDeleteHandler,
@@ -166,10 +167,13 @@ app.get('/api/artwork/search', defaultLimiter, requireAuth, artworkSearchHandler
 app.post('/api/fill/proposals', defaultLimiter, requireAuth, fillProposalsHandler);
 
 // ── YouTube trailer search ─────────────────────────────────────────────────────
-app.get('/api/trailer', defaultLimiter, trailerHandler);
+// Both stay public (read-only and shared views need them) but each call can trigger
+// upstream scraping, so they get a stricter per-IP budget than the default and a
+// server-side cache (see routes/public-meta.js). They take only a public title.
+app.get('/api/trailer', defaultLimiter, createPublicMetaLimiter(30, 'trailer'), trailerHandler);
 
 // ── Streaming options search ───────────────────────────────────────────────────
-app.get('/api/streaming', defaultLimiter, streamingHandler);
+app.get('/api/streaming', defaultLimiter, createPublicMetaLimiter(10, 'streaming'), streamingHandler);
 
 // ── Rate limiter for job creation ───────────────────────────────────────────
 const jobsCreateLimiter = rateLimit({

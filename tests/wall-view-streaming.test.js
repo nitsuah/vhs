@@ -84,9 +84,13 @@ describe('streamingLinksHtml', () => {
 // Extract streamingGen, streamingLinksHtml, and loadStreamingOptions together from wall-view.js (they share scope)
 const loadFnMatch = wallViewSource.match(/const streamingGen = new WeakMap\(\);[\s\S]*?export async function loadStreamingOptions\(title, overlay\) \{[\s\S]*?^\}/m);
 
+const rlnMatch = renderHelpersSource.match(/^export function rateLimitNote\(res\) \{[\s\S]*?^}/m);
+expect(rlnMatch).toBeTruthy();
+const rlnSource = rlnMatch[0].replace(/^export\s+/, '');
+
 function buildLoader(fetchMock, documentMock) {
   const source = loadFnMatch[0].replace(/export\s+async\s+function/, 'async function');
-  return new Function('fetch', 'document', escSource + '\n' + fnSource + '\n' + source + '\nreturn loadStreamingOptions;')(fetchMock, documentMock);
+  return new Function('fetch', 'document', escSource + '\n' + rlnSource + '\n' + fnSource + '\n' + source + '\nreturn loadStreamingOptions;')(fetchMock, documentMock);
 }
 
 function fakeOverlay() {
@@ -142,5 +146,28 @@ describe('loadStreamingOptions', () => {
   it('has a container for the detail view in the markup', () => {
     const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'), 'utf8');
     expect(html).toContain('id="detail-streaming-links"');
+  });
+});
+
+describe('rateLimitNote (429 handling for public routes)', () => {
+  const m = renderHelpersSource.match(/^export function rateLimitNote\(res\) \{[\s\S]*?^}/m);
+  expect(m).toBeTruthy();
+  const rateLimitNote = new Function(m[0].replace(/^export\s+/, '') + '\nreturn rateLimitNote;')();
+  const res = (status, retry) => ({ status, headers: { get: () => retry } });
+
+  it('ignores non-429 responses', () => {
+    expect(rateLimitNote(res(200))).toBeNull();
+    expect(rateLimitNote(res(500))).toBeNull();
+  });
+  it('uses Retry-After when present', () => {
+    expect(rateLimitNote(res(429, '17'))).toBe('Too many requests, try again in 17s');
+  });
+  it('falls back to a generic message', () => {
+    expect(rateLimitNote(res(429, null))).toBe('Too many requests, try again shortly');
+  });
+  it('is used by both trailer views and the streaming loader', () => {
+    expect(wallViewSource).toMatch(/rateLimitNote\(res\)/);
+    const list = fs.readFileSync(path.join(__dirname, '..', 'public', 'js', 'modules', 'list-view.js'), 'utf8');
+    expect(list).toMatch(/rateLimitNote\(res\)/);
   });
 });

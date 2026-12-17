@@ -1,6 +1,6 @@
 'use strict';
 
-const { trailerHandler } = require('../src/modules/routes/trailer');
+const { trailerHandler, _clearTrailerCache } = require('../src/modules/routes/trailer');
 
 function mockRequest(query = {}, body = {}, headers = {}) {
   return {
@@ -14,12 +14,14 @@ function mockResponse() {
   const res = {};
   res.status = jest.fn().mockReturnThis();
   res.json = jest.fn().mockImplementation(() => {});
+  res.set = jest.fn().mockReturnThis();
   return res;
 }
 
 describe('trailerHandler', function() {
   beforeEach(function() {
     jest.clearAllMocks();
+    _clearTrailerCache();
   });
 
   it('returns 400 when title is missing', async function() {

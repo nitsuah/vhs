@@ -74,3 +74,11 @@ export function renderTagChips(activeTags, editable = true) {
   (activeTags.filter(t => !GENRES.includes(t)).map(t =>
     `<span class="tag-chip on" data-tag="${esc(t)}">${esc(t)} ×</span>`).join(''));
 }
+
+// Shown when a public route (/api/trailer, /api/streaming) answers 429.
+// Reads the server's Retry-After (seconds); null when the response is not a 429.
+export function rateLimitNote(res) {
+  if (!res || res.status !== 429) return null;
+  const secs = parseInt(res.headers?.get?.('Retry-After'), 10);
+  return secs > 0 ? `Too many requests, try again in ${secs}s` : 'Too many requests, try again shortly';
+}

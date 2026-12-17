@@ -354,6 +354,7 @@ describe('API error handlers', () => {
 
 describe('GET /api/trailer', () => {
   const origFetch = global.fetch;
+  beforeEach(() => { require('../src/modules/routes/trailer')._clearTrailerCache(); });
   afterEach(() => { global.fetch = origFetch; });
 
   it('returns 400 when title missing', async () => {

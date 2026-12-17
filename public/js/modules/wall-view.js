@@ -1,7 +1,7 @@
 // ── WALL VIEW RENDER ──────────────────────────────────────────────────────────
 import { getInventory, getWallMode, getSelectedId, getSelectedIds, getIsReadOnly } from './inventory-state.js';
 import { getFiltered } from './filtering.js';
-import { esc, _cropStyle, _eggAttrs, _genresAttr, statusLabel } from './render-helpers.js';
+import { esc, _cropStyle, _eggAttrs, _genresAttr, statusLabel, rateLimitNote } from './render-helpers.js';
 import { attachCardInteraction } from './selection.js';
 import { attachTitleEggHover, startTitleEggPreview, stopTitleEggPreview } from './title-eggs.js';
 
@@ -117,6 +117,8 @@ async function searchYoutubeTrailer(title, container, fbiOverlay) {
 
   try {
     const res = await fetch(`/api/trailer?title=${encodeURIComponent(title)}`);
+    const limited = rateLimitNote(res);
+    if (limited) { if (loading) loading.textContent = limited; return; }
     if (!res.ok) throw new Error('Search failed');
     
     const data = await res.json();
@@ -164,6 +166,7 @@ export async function loadStreamingOptions(title, overlay) {
   if (prior) prior.remove();
   try {
     const res = await fetch(`/api/streaming?title=${encodeURIComponent(title)}`);
+    if (rateLimitNote(res)) return; // the trailer message already tells the user to wait
     if (!res.ok) throw new Error('Streaming search failed');
     const data = await res.json();
     if (gen !== streamingGen.get(overlay)) return; // stale response
