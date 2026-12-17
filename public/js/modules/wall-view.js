@@ -1,7 +1,7 @@
 // ── WALL VIEW RENDER ──────────────────────────────────────────────────────────
 import { getInventory, getWallMode, getSelectedId, getSelectedIds, getIsReadOnly } from './inventory-state.js';
 import { getFiltered } from './filtering.js';
-import { esc, _cropStyle, _eggAttrs, _genresAttr, statusLabel, rateLimitNote } from './render-helpers.js';
+import { esc, _cropStyle, _eggAttrs, _genresAttr, statusLabel, rateLimitNote, lookupTitle } from './render-helpers.js';
 import { attachCardInteraction } from './selection.js';
 import { attachTitleEggHover, startTitleEggPreview, stopTitleEggPreview } from './title-eggs.js';
 
@@ -111,12 +111,13 @@ export function renderWall() {
 }
 
 async function searchYoutubeTrailer(title, container, fbiOverlay) {
-  const loading = container.querySelector('#fbi-loading');
+  // #fbi-loading sits in the overlay, beside (not inside) the iframe wrapper.
+  const loading = (fbiOverlay || container).querySelector('#fbi-loading');
   if (loading) loading.style.display = 'block';
   loadStreamingOptions(title, fbiOverlay);
 
   try {
-    const res = await fetch(`/api/trailer?title=${encodeURIComponent(title)}`);
+    const res = await fetch(`/api/trailer?title=${encodeURIComponent(lookupTitle(title))}`);
     const limited = rateLimitNote(res);
     if (limited) { if (loading) loading.textContent = limited; return; }
     if (!res.ok) throw new Error('Search failed');
@@ -165,8 +166,18 @@ export async function loadStreamingOptions(title, overlay) {
   const prior = overlay.querySelector('.fbi-stream-links');
   if (prior) prior.remove();
   try {
-    const res = await fetch(`/api/streaming?title=${encodeURIComponent(title)}`);
-    if (rateLimitNote(res)) return; // the trailer message already tells the user to wait
+    const res = await fetch(`/api/streaming?title=${encodeURIComponent(lookupTitle(title))}`);
+    const limited = rateLimitNote(res);
+    if (limited) {
+      // Streaming has its own, tighter budget, and Detail calls it without a trailer,
+      // so it explains its own wait. The next load removes this row like any other.
+      if (gen !== streamingGen.get(overlay)) return;
+      const note = document.createElement('div');
+      note.className = 'fbi-stream-links fbi-stream-note';
+      note.textContent = limited;
+      overlay.appendChild(note);
+      return;
+    }
     if (!res.ok) throw new Error('Streaming search failed');
     const data = await res.json();
     if (gen !== streamingGen.get(overlay)) return; // stale response

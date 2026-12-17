@@ -77,6 +77,15 @@ export function renderTagChips(activeTags, editable = true) {
 
 // Shown when a public route (/api/trailer, /api/streaming) answers 429.
 // Reads the server's Retry-After (seconds); null when the response is not a 429.
+// The public trailer/streaming routes accept only letters, numbers and common title
+// punctuation (src/modules/routes/public-meta.js). Saved titles can hold anything, and a
+// read-only viewer cannot edit them, so search with the unsupported characters turned
+// into spaces instead of sending a title the server will refuse.
+const LOOKUP_DISALLOWED = /[^\p{L}\p{N}\p{M} .,:;'’!?&()\-–—"“”/#+*@_]+/gu;
+export function lookupTitle(title) {
+  return String(title ?? '').replace(LOOKUP_DISALLOWED, ' ').replace(/\s+/g, ' ').trim().slice(0, 200);
+}
+
 export function rateLimitNote(res) {
   if (!res || res.status !== 429) return null;
   const secs = parseInt(res.headers?.get?.('Retry-After'), 10);

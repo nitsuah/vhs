@@ -110,7 +110,7 @@ describe('public trailer/streaming routes', () => {
     it('streaming: an unexpected failure answers a generic error', async () => {
       jest.resetModules();
       jest.doMock('../src/modules/streaming', () => ({
-        searchStreamingOptions: jest.fn().mockRejectedValue(new Error('connect ECONNREFUSED 10.0.0.5 apikey=SECRET')),
+        searchStreamingOptionsDetailed: jest.fn().mockRejectedValue(new Error('connect ECONNREFUSED 10.0.0.5 apikey=SECRET')),
       }));
       const { streamingHandler } = require('../src/modules/routes/streaming');
       const res = { headers: {}, set(k, v) { this.headers[k] = v; return this; }, status: jest.fn().mockReturnThis(), json: jest.fn() };

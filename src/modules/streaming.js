@@ -39,6 +39,9 @@ function extractDailymotionId(html) {
   return m?.[1] || null;
 }
 
+// Marks a platform whose upstream request failed (as opposed to finding nothing).
+const FAILED = Symbol('streaming-search-failed');
+
 async function searchPlatform(platform, title) {
   const query = encodeURIComponent(title);
   const url = platform.pathParam
@@ -63,17 +66,24 @@ async function searchPlatform(platform, title) {
     return { platform: platform.name, url: urls[platform.name], type: platform.type };
   } catch (err) {
     console.warn('[streaming] %s search failed: %s', platform.name, err.message);
-    return null;
+    return FAILED;
   }
 }
 
-async function searchStreamingOptions(title) {
-  if (!title || !title.trim()) return [];
+// Like searchStreamingOptions, but also reports how many platforms failed upstream, so
+// callers can tell an incomplete search (outage) from a completed one with no match.
+async function searchStreamingOptionsDetailed(title) {
+  if (!title || !title.trim()) return { options: [], failed: 0, total: PLATFORMS.length };
   const trimmed = title.trim();
   const results = await Promise.all(
     PLATFORMS.map(p => searchPlatform(p, trimmed))
   );
-  return results.filter(Boolean);
+  const failed = results.filter(r => r === FAILED).length;
+  return { options: results.filter(r => r && r !== FAILED), failed, total: PLATFORMS.length };
 }
 
-module.exports = { searchStreamingOptions, PLATFORMS };
+async function searchStreamingOptions(title) {
+  return (await searchStreamingOptionsDetailed(title)).options;
+}
+
+module.exports = { searchStreamingOptions, searchStreamingOptionsDetailed, PLATFORMS };

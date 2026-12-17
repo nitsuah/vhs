@@ -50,6 +50,14 @@ const { startServer } = require('./modules/boot');
 // ── App setup ──────────────────────────────────────────────────────────────────
 // nosemgrep: javascript.express.security.audit.express-check-csurf-middleware-usage.express-check-csurf-middleware-usage — auth cookie vhs_token is SameSite-restricted (see CSRF notes below)
 const app = express();
+// Only trust X-Forwarded-For from an explicitly listed proxy, never `true` (a client could
+// then pick its own address). config/docker-compose.yml pins the tunnel's cloudflared to a
+// fixed address and sets TRUST_PROXY to it, so per-IP limits see real tunnel clients.
+if (process.env.TRUST_PROXY) {
+  const trusted = process.env.TRUST_PROXY.split(',').map(s => s.trim()).filter(Boolean);
+  if (trusted.some(v => v === 'true' || v === '*')) throw new Error('TRUST_PROXY must list proxy addresses, not true/*');
+  app.set('trust proxy', trusted);
+}
 // vhs#203: on every response, Express-served or forwarded by the Worker. Hosted static files get the same pair from public/_headers.
 app.use((req, res, next) => {
   res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');

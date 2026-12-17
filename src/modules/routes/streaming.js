@@ -1,6 +1,6 @@
 'use strict';
 
-const { searchStreamingOptions } = require('../streaming');
+const { searchStreamingOptionsDetailed } = require('../streaming');
 const {
   validateTitle, normalizeTitle, createCache, setCacheHeaders,
   OK_TTL_MS, MISS_TTL_MS, FAIL_TTL_MS,
@@ -20,11 +20,17 @@ async function streamingHandler(req, res) {
   if (!entry) {
     let pending = inflight.get(key);
     if (!pending) {
-      pending = searchStreamingOptions(v.title)
-        .then(options => {
-          const kind = options.length ? 'ok' : 'miss';
+      pending = searchStreamingOptionsDetailed(v.title)
+        .then(({ options, failed, total }) => {
+          // Every platform failed: an outage, not "no match". Some failed: keep what was
+          // found but treat it as incomplete, so recovery is picked up within a minute.
+          let kind;
+          if (failed >= total) kind = 'fail';
+          else if (failed > 0) kind = 'partial';
+          else kind = options.length ? 'ok' : 'miss';
           const stored = { options, kind };
-          cache.set(key, stored, kind === 'ok' ? OK_TTL_MS : MISS_TTL_MS);
+          const ttl = kind === 'ok' ? OK_TTL_MS : kind === 'miss' ? MISS_TTL_MS : FAIL_TTL_MS;
+          cache.set(key, stored, ttl);
           return stored;
         })
         .catch(err => {

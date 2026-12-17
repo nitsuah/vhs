@@ -67,7 +67,7 @@ describe('streamingHandler', function() {
     expect(res.json).toHaveBeenCalledWith({ options: [] });
   });
 
-  it('returns empty options when all fetches reject', async function() {
+  it('treats every platform failing as an outage: generic 502, not a cacheable no-match', async function() {
     const fetchMock = jest.fn().mockRejectedValue(new Error('network error'));
     global.fetch = fetchMock;
 
@@ -76,7 +76,27 @@ describe('streamingHandler', function() {
     await streamingHandler(req, res);
 
     expect(fetchMock).toHaveBeenCalledTimes(4);
-    expect(res.json).toHaveBeenCalledWith({ options: [] });
+    expect(res.status).toHaveBeenCalledWith(502);
+    expect(res.json).toHaveBeenCalledWith({ error: 'streaming search unavailable', options: [] });
+    expect(res.set).toHaveBeenCalledWith('Cache-Control', 'no-store');
+  });
+
+  it('retries upstream after the one-minute failure TTL instead of pinning an outage', async function() {
+    const now = jest.spyOn(Date, 'now').mockReturnValue(1_000_000);
+    global.fetch = jest.fn().mockRejectedValue(new Error('down'));
+    await streamingHandler(mockRequest({ title: 'Recover Me' }), mockResponse());
+
+    now.mockReturnValue(1_000_000 + 61 * 1000);
+    const okFetch = jest.fn()
+      .mockResolvedValueOnce({ ok: true, text: async () => '"content":{"id":"back-up"}' })
+      .mockResolvedValue({ ok: true, text: async () => '<html>no results</html>' });
+    global.fetch = okFetch;
+    const res = mockResponse();
+    await streamingHandler(mockRequest({ title: 'Recover Me' }), res);
+    now.mockRestore();
+
+    expect(okFetch).toHaveBeenCalledTimes(4);
+    expect(res.json).toHaveBeenCalledWith({ options: [{ platform: 'tubi', url: 'https://tubitv.com/movies/back-up', type: 'free' }] });
   });
 
   it('returns partial results when some platforms succeed and others fail', async function() {
@@ -97,6 +117,9 @@ describe('streamingHandler', function() {
         { platform: 'youtube', url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', type: 'free' }
       ]
     });
+    // Incomplete search: keep what was found, but never let it be cached as a full hit.
+    expect(res.status).not.toHaveBeenCalled();
+    expect(res.set).toHaveBeenCalledWith('Cache-Control', 'no-store');
   });
 
   it('calls fetch with encoded title', async function() {
@@ -114,16 +137,15 @@ describe('streamingHandler', function() {
     expect(res.json).toHaveBeenCalledWith({ options: [] });
   });
 
-  it('returns 200 with empty options when all fetches fail (errors caught internally)', async function() {
-    const fetchMock = jest.fn().mockRejectedValue(new Error('network error'));
-    global.fetch = fetchMock;
+  it('returns 200 with empty options and a cacheable miss when every platform answers with no match', async function() {
+    global.fetch = jest.fn().mockResolvedValue({ ok: true, text: async () => '<html>no results</html>' });
 
-    const req = mockRequest({ title: 'Test Movie' });
     const res = mockResponse();
-    await streamingHandler(req, res);
+    await streamingHandler(mockRequest({ title: 'Nothing Here' }), res);
 
     expect(res.status).not.toHaveBeenCalled();
     expect(res.json).toHaveBeenCalledWith({ options: [] });
+    expect(res.set).toHaveBeenCalledWith('Cache-Control', 'public, max-age=300');
   });
 
   it('returns 400 when title is only whitespace', async function() {

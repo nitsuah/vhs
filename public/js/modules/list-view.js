@@ -1,7 +1,7 @@
 // ── LIST VIEW RENDER ──────────────────────────────────────────────────────────
 import { getInventory, getSelectedId, getSelectedIds, getWallMode, getIsReadOnly, getColFilters } from './inventory-state.js';
 import { getFiltered } from './filtering.js';
-import { esc, _cropStyle, _eggAttrs, statusLabel, renderTagChips, rateLimitNote } from './render-helpers.js';
+import { esc, _cropStyle, _eggAttrs, statusLabel, renderTagChips, rateLimitNote, lookupTitle } from './render-helpers.js';
 import { openDetail as openDetailModal, renderDetailPhotos, initTagChips } from './detail-modal.js';
 import { renderWall } from './wall-view.js';
 import { attachCardInteraction } from './selection.js';
@@ -108,11 +108,12 @@ function showTrailer(id) {
 }
 
 async function searchYoutubeTrailer(title, container, fbiOverlay) {
-  const loading = container.querySelector('#fbi-loading');
+  // #fbi-loading sits in the overlay, beside (not inside) the iframe wrapper.
+  const loading = (fbiOverlay || container).querySelector('#fbi-loading');
   if (loading) loading.style.display = 'block';
   
   try {
-    const res = await fetch(`/api/trailer?title=${encodeURIComponent(title)}`);
+    const res = await fetch(`/api/trailer?title=${encodeURIComponent(lookupTitle(title))}`);
     const limited = rateLimitNote(res);
     if (limited) { if (loading) loading.textContent = limited; return; }
     if (!res.ok) throw new Error('Search failed');
