@@ -79,7 +79,19 @@ function setCacheHeaders(res, kind) {
   else res.set('Cache-Control', 'no-store');
 }
 
+// Trust X-Forwarded-For only from explicitly listed proxies (comma-separated addresses,
+// CIDRs or Express names such as `loopback`), never `true`/`*`: a client could then pick
+// its own address and dodge per-IP limits. config/docker-compose.yml pins the tunnel's
+// cloudflared to a fixed address and sets TRUST_PROXY to it.
+function applyTrustProxy(app, value) {
+  if (!value) return;
+  const trusted = String(value).split(',').map(s => s.trim()).filter(Boolean);
+  if (trusted.some(v => v === 'true' || v === '*')) throw new Error('TRUST_PROXY must list proxy addresses, not true/*');
+  app.set('trust proxy', trusted);
+}
+
 module.exports = {
+  applyTrustProxy,
   validateTitle, normalizeTitle, createCache, createPublicMetaLimiter, setCacheHeaders,
   MAX_TITLE_LENGTH, OK_TTL_MS, MISS_TTL_MS, FAIL_TTL_MS,
 };
