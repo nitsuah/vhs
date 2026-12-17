@@ -16,7 +16,11 @@ services:
     environment:
       # Only the tunnel's cloudflared (fixed address below) may set X-Forwarded-For.
       - TRUST_PROXY=${TRUST_PROXY:-172.31.250.2}
-    networks: [default, tunnel]
+    networks:
+      default:
+      tunnel:
+        # Static too, so Docker can never hand web the address reserved for cloudflared.
+        ipv4_address: 172.31.250.3
     volumes:
       - certs:/app/certs
     depends_on:
@@ -121,6 +125,8 @@ networks:
     ipam:
       config:
         - subnet: 172.31.250.0/29
+          # Dynamic allocation (if anything else ever joins) only from .4-.7, never .2/.3.
+          ip_range: 172.31.250.4/30
 
 volumes:
   ollama_models:
