@@ -162,6 +162,11 @@ async function applyFillProposal(uid) {
   let invalid = 0;
   let unknown = 0;
   selected.forEach(p => {
+    // If user edited this field while PATCH was in flight, preserve their edit
+    if (p.state === 'edited') {
+      p.editing = false;
+      return; // skip server outcome, leave as 'edited'
+    }
     const outcome = results[p.field];
     if (outcome === 'applied') {
       p.state = 'applied';

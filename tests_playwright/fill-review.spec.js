@@ -45,7 +45,7 @@ const PROPOSALS = [
 ];
 
 async function openFillReview(page, options = {}) {
-  const { patchStatus = 200, patchResults = {} } = options;
+  const { patchStatus = 200, patchResults = {}, delayPatch = false } = options;
   await page.addInitScript(() => {
     localStorage.setItem('vhs-apikey', 'test-only');
     // Collection defaults to Stacks mode (1); this test intentionally uses
@@ -55,6 +55,8 @@ async function openFillReview(page, options = {}) {
   const writes = [];
   const patches = [];
   let payload = null;
+  let patchResolver = null;
+  const patchPromise = delayPatch ? new Promise(r => { patchResolver = r; }) : null;
   await page.route('**/api/**', async route => {
     const request = route.request();
     const url = new URL(request.url());
@@ -67,6 +69,10 @@ async function openFillReview(page, options = {}) {
     }
     if (url.pathname === '/api/tapes/VHS-0001/fill-proposals' && method === 'PATCH') {
       patches.push({ path: url.pathname, method, body: request.postDataJSON() });
+      if (delayPatch && patchResolver) {
+        // Wait for test to signal resolution
+        await patchPromise;
+      }
       return route.fulfill({
         status: patchStatus,
         json: patchStatus >= 400 ? { error: 'internal server error' } : { results: patchResults },
@@ -92,7 +98,7 @@ async function openFillReview(page, options = {}) {
   await page.locator('#tab-review').click();
   const card = page.locator('.fill-proposal-card');
   await expect(card).toBeVisible();
-  return { card, payload: () => payload, writes, patches };
+  return { card, payload: () => payload, writes, patches, resolvePatch: patchResolver };
 }
 
 test('Fill proposals show provenance and keep accept/reject/edit decisions per field without writes', async ({ page }) => {
@@ -195,6 +201,54 @@ test('failed Apply keeps accepted selections and local inventory unchanged', asy
   await page.locator('#tab-collect').click();
   const row = page.locator('.tape-row[data-id="VHS-0001"]');
   await expect(row.locator('.cell-year')).toHaveText('Unknown');
+});
+
+test('Edit during Apply keeps field as Edited not Applied', async ({ page }) => {
+  let resolvePatch;
+  const patchPromise = new Promise(resolve => { resolvePatch = resolve; });
+
+  const { card, writes } = await openFillReview(page, {
+    patchResults: { year: 'applied' },
+  });
+  const year = card.locator('[data-field="year"]');
+
+  // Accept the field
+  await year.locator('.fill-proposal-accept').click();
+  await expect(year.locator('.fill-proposal-state')).toContainText('Accepted');
+
+  // Click Apply - but intercept and delay the PATCH response
+  await page.route('**/api/tapes/VHS-0001/fill-proposals', async route => {
+    if (route.request().method() === 'PATCH') {
+      await patchPromise; // Wait for test to signal
+      return route.fulfill({ status: 200, json: { results: { year: 'applied' } } });
+    }
+    return route.continue();
+  });
+
+  const applyPromise = card.locator('.fill-proposal-apply').click();
+
+  // Give the request time to be sent
+  await page.waitForTimeout(100);
+
+  // While PATCH is in flight, edit the field
+  const editBtn = year.locator('.fill-proposal-edit');
+  await editBtn.click();
+  const input = year.locator('.fill-proposal-input');
+  await expect(input).not.toHaveAttribute('readonly');
+  await input.fill('1980'); // Different from accepted value 1979
+  await expect(year.locator('.fill-proposal-state')).toContainText('Edited');
+  await year.locator('.fill-proposal-edit').click(); // Done editing
+
+  // Now resolve the PATCH
+  resolvePatch();
+  await applyPromise;
+
+  // The field should show 'Edited — pending accept', not 'Applied'
+  await expect(year.locator('.fill-proposal-state')).toContainText('Edited');
+  await expect(year.locator('.fill-proposal-input')).toHaveValue('1980');
+
+  // No writes should have occurred
+  expect(writes).toEqual([]);
 });
 
 test('proposal review controls fit a mobile viewport', async ({ page }) => {
@@ -309,6 +363,48 @@ test('Fill stops at the daily lookup limit and says when it resets', async ({ pa
   await page.locator('#bulk-fill').click();
   await expect(page.locator('#fill-review-status')).toContainText(message);
   expect(requests).toBe(1);
+});
+
+test('edit during pending Apply preserves user edit over server outcome', async ({ page }) => {
+  // Accept a field, start Apply (PATCH), then edit it while PATCH is pending
+  const { card, patches, resolvePatch } = await openFillReview(page, {
+    patchResults: { year: 'applied', format: 'applied' },
+    delayPatch: true,
+  });
+
+  const year = card.locator('[data-field="year"]');
+  const format = card.locator('[data-field="format"]');
+
+  // Accept both year and format fields
+  await year.locator('.fill-proposal-accept').click();
+  await expect(year.locator('.fill-proposal-state')).toContainText('Accepted');
+  await format.locator('.fill-proposal-accept').click();
+  await expect(format.locator('.fill-proposal-state')).toContainText('Accepted');
+
+  // Click Apply - this sends the PATCH
+  await card.locator('.fill-proposal-apply').click();
+
+  // Wait for PATCH to be sent
+  await expect.poll(() => patches.length).toBe(1);
+
+  // Now edit the year field WHILE PATCH is pending (before we resolve it)
+  const edit = year.locator('.fill-proposal-edit');
+  await edit.click(); // Click to start editing
+  const input = year.locator('.fill-proposal-input');
+  await expect(input).not.toHaveAttribute('readonly');
+  await input.fill('2000'); // User changes the value
+  await expect(year.locator('.fill-proposal-state')).toContainText('Edited');
+  await year.locator('.fill-proposal-edit').click(); // Done editing
+
+  // Now let the PATCH resolve with 'applied' for year
+  resolvePatch();
+
+  // The year field should show 'Edited' (user's edit wins), not 'Applied'
+  await expect(year.locator('.fill-proposal-state')).toContainText('Edited');
+  await expect(year.locator('.fill-proposal-input')).toHaveValue('2000');
+
+  // format field (not edited) should show 'Applied'
+  await expect(format.locator('.fill-proposal-state')).toContainText('Applied');
 });
 
 test('title lookup shows the daily limit even when Claude returns details', async ({ page }) => {
