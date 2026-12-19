@@ -56,4 +56,16 @@ describe('normalizeTitleForLookup', () => {
   ])('normalizes %p to %p', (input, expected) => {
     expect(normalizeTitleForLookup(input)).toBe(expected);
   });
+
+  it.each([
+    ['Amélie', 'amélie'],
+    ['Léon', 'léon'],
+    ['Pokémon The First Movie', 'pokémon the first movie'],
+    ['Crouching Tiger 臥虎藏龍', 'crouching tiger 臥虎藏龍'],
+    ['Das Boot', 'das boot'],
+    ['Rocky 4 Victory', 'rocky 4 victory'],
+    ['Die Hard 3 Vengeance', 'die hard 3 vengeance'],
+  ])('keeps accented/Unicode letters in %p', (input, expected) => {
+    expect(normalizeTitleForLookup(input)).toBe(expected);
+  });
 });
