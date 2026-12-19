@@ -57,7 +57,7 @@ function normalizeTitleForLookup(title) {
     .replace(/[!?'"“”‘’\[\]{}()]/g, ' ')
     // Remove punctuation that separates words but preserve hyphens in compound words
     .replace(/[,:]/g, ' ')
-    .replace(/[^\w\s'.&-]/g, ' ')
+    .replace(/[^\p{L}\p{N}_\s'.&-]/gu, ' ')
     // Remove em/en dashes (convert to spaces)
     .replace(/[–—]+/g, ' ')
     // Remove articles at start of sentence
@@ -73,8 +73,9 @@ function normalizeTitleForLookup(title) {
   s = s.replace(/[\s-]+$/, '').trim();
 
   // Strip version markers like vg2.0 remaining after other cleanup
-  // Uses \d+v(?:g|...) pattern (no \b) to catch digit-adjacent versions like "1234567890vg2.0"
-  s = s.replace(/\d+\s*v(?:g|er|ersion)?[\s\d.]*/gi, '').trim();
+  // Uses \d+v(?:g|...) pattern (no \b) to catch digit-adjacent versions like "1234567890vg2.0";
+  // (?![a-z]) keeps a number followed by a word starting with v ("rocky 4 victory")
+  s = s.replace(/\d+\s*v(?:g|er|ersion)?(?![a-z])[\s\d.]*/gi, '').trim();
 
   // If result is empty but original had a generic media term, default to "movie"
   if (!s && GENERIC_MEDIA_TERM.test(title)) {
