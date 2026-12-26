@@ -6,6 +6,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- Fix: escape the record id and condition fields in the table view rows (`public/js/modules/list-view.js`).
 - CI: the code scan skips the pages' canonical links, which load nothing.
 - CI: correct the Semgrep rule id on the migration-read suppression in `src/modules/db.js` so the scan stops reporting that line. No behaviour change.
 - Fix: accented and non-ASCII letters in titles (e.g. `Amélie`, `Léon`, `Pokémon`, `臥虎藏龍`) are no longer replaced with spaces before OMDb/TMDb lookup; they normalize to their lowercase Unicode form instead.

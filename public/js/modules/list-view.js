@@ -27,13 +27,13 @@ export function renderList() {
     // (pan/zoom/rotation) so all rows align. Crop edits only affect Wall views.
     const thumbCropStyle = '';
 
-    return `<tr class="tape-row${sel ? ' sel' : ''}${bulk ? ' bulk-sel' : ''}" data-id="${t.id}"${_eggAttrs(t)}>
+    return `<tr class="tape-row${sel ? ' sel' : ''}${bulk ? ' bulk-sel' : ''}" data-id="${esc(t.id)}"${_eggAttrs(t)}>
       <td class="mc-2">${t.photo_thumbnail ? `<img class="tbl-thumb" src="${esc(t.photo_thumbnail)}" alt=""${thumbCropStyle}>` : `<div class="tbl-thumb-ph">📼</div>`}</td>
       <td class="cell-title mc-3"><span class="title-text">${esc(t.title)}</span></td>
       <td class="cell-year mc-4">${esc(t.year || '')}</td>
       <td class="cell-label mc-5">${esc(t.label || '')}</td>
       <td class="cell-format mc-6">${esc(t.format || 'VHS')}</td>
-      <td class="cell-cond mc-7"><span class="cond-${t.condition || 'good'}">${esc(t.condition || 'good')}</span></td>
+      <td class="cell-cond mc-7"><span class="cond-${esc(t.condition || 'good')}">${esc(t.condition || 'good')}</span></td>
       <td class="cell-status mc-8">${esc(statusLabel(t.status))}</td>
       <td class="cell-val mc-9">${esc(t.value_low || t.value_high ? `$${t.value_low || '?'}–$${t.value_high || '?'}` : '')}</td>
       <td class="cell-tags mc-10">${tagStr}</td>
