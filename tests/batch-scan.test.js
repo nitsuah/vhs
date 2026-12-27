@@ -1,4 +1,4 @@
-const { scanBatch } = require('../src/modules/batch-scan');
+const { scanBatch, STOPPED_MESSAGE } = require('../src/modules/batch-scan');
 const { recognizeTapes } = require('../src/modules/vision');
 
 jest.mock('../src/modules/vision');

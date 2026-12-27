@@ -34,4 +34,4 @@ async function scanBatch(images, opts = {}) {
   return results;
 }
 
-module.exports = { scanBatch };
+module.exports = { scanBatch, STOPPED_MESSAGE };
