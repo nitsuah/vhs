@@ -24,7 +24,7 @@ async function scanBatch(images, opts = {}) {
     const result = await recognizeTapes(images[i], opts);
     const entry = { ...result, index: i };
 
-    if (entry.deferred === 'cap' || entry.deferred === 'user_cap') {
+    if ((entry.deferred === 'cap' || entry.deferred === 'user_cap') || entry.fallback === 'cap') {
       stopped = true;
     }
 
