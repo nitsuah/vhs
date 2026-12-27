@@ -127,15 +127,13 @@ describe('scanBatch', () => {
   test('stops after successful cap fallback', async () => {
     const mockResults = [
       { items: [{ title: 'A' }], backend: 'ollama', deferred: null, fallback: 'cap' },
-      { items: [{ title: 'B' }], backend: 'ollama', deferred: null, fallback: 'cap' },
     ];
-    recognizeTapes.mockImplementationOnce((img, opts) => Promise.resolve(mockResults[0]));
-    recognizeTapes.mockImplementationOnce((img, opts) => Promise.resolve(mockResults[1]));
+    recognizeTapes.mockImplementation((img, opts) => Promise.resolve(mockResults[0]));
 
     const images = ['img1', 'img2'];
     const results = await scanBatch(images, { backend: 'ollama' });
 
-    expect(recognizeTapes).toHaveBeenCalledTimes(2);
+    expect(recognizeTapes).toHaveBeenCalledTimes(1);
     expect(results).toHaveLength(2);
     expect(results[0]).toMatchObject({
       index: 0,
@@ -145,9 +143,11 @@ describe('scanBatch', () => {
     });
     expect(results[1]).toMatchObject({
       index: 1,
-      items: [{ title: 'B' }],
-      backend: 'ollama',
-      deferred: null,
+      items: [],
+      backend: null,
+      deferred: 'stopped',
+      message: STOPPED_MESSAGE,
+      skipped: true,
     });
   });
 });
