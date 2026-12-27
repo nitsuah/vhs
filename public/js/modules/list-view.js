@@ -3,7 +3,7 @@ import { getInventory, getSelectedId, getSelectedIds, getWallMode, getIsReadOnly
 import { getFiltered } from './filtering.js';
 import { esc, _cropStyle, _eggAttrs, statusLabel, renderTagChips, rateLimitNote, lookupTitle } from './render-helpers.js';
 import { openDetail as openDetailModal, renderDetailPhotos, initTagChips } from './detail-modal.js';
-import { renderWall } from './wall-view.js';
+import { renderWall, loadStreamingOptions } from './wall-view.js';
 import { attachCardInteraction } from './selection.js';
 import { attachTitleEggHover, startTitleEggPreview, stopTitleEggPreview } from './title-eggs.js';
 
@@ -111,6 +111,8 @@ async function searchYoutubeTrailer(title, container, fbiOverlay) {
   // #fbi-loading sits in the overlay, beside (not inside) the iframe wrapper.
   const loading = (fbiOverlay || container).querySelector('#fbi-loading');
   if (loading) loading.style.display = 'block';
+
+  if (fbiOverlay) loadStreamingOptions(title, fbiOverlay);
   
   try {
     const res = await fetch(`/api/trailer?title=${encodeURIComponent(lookupTitle(title))}`);
