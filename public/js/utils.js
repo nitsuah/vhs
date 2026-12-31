@@ -237,8 +237,15 @@ function compressImage(dataUrl,maxSide=1200,quality=0.75){
     img.src=dataUrl;
   });
 }
+// Full-resolution phone photos exceed the server's body limit, so large ones are
+// scaled down before upload.
+export async function fileToScanB64(f){
+  const b64=await fileToB64(f);
+  if(b64.length<=4_000_000)return b64;
+  return (await compressImage(`data:${f.type||'image/jpeg'};base64,${b64}`,2048,0.85)).split(',')[1];
+}
 export function fileToThumb(f){
-  return new Promise(r=>{
+  return new Promise((r,j)=>{
     const fr=new FileReader();
     fr.onload=()=>{
       const img=new Image();
@@ -249,8 +256,10 @@ export function fileToThumb(f){
         c.getContext('2d').drawImage(img,0,0,c.width,c.height);
         r(c.toDataURL('image/jpeg',.6));
       };
+      img.onerror=()=>j(new Error('not an image'));
       img.src=fr.result;
     };
+    fr.onerror=()=>j(fr.error);
     fr.readAsDataURL(f);
   });
 }

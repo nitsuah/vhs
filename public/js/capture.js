@@ -3,10 +3,10 @@ import { inventory, renderInv, updateCount, getSelectedIds } from './inventory.j
 import { dbAdd, nextId } from './db.js';
 import { findDup } from './utils.js';
 import { lookupBarcode, callAI, getLastLookupFailure, visionJobOptions, serverBackendForced, visionBackendLabel, checkVisionBackends } from './ai.js';
-import { addCard, addProposalCard, showRevPanel, renderCards, setRevLoading, setRevMsg, showRevErr, cards, _seenAdd, _seenDel, seenJobIds } from './review.js';
+import { addCard, addProposalCard, showRevPanel, renderCards, setRevLoading, setRevMsg, cards, _seenAdd, _seenDel, seenJobIds } from './review.js';
 import { captureQueue, setCaptureQueue, nextUidSeq } from './state.js';
 import { apiKey, localAiUrl, apiProvider, omdbKey, tmdbKey } from './state.js';
-import { fileToB64, fileToThumb } from './utils.js';
+import { fileToScanB64, fileToThumb } from './utils.js';
 import { isCapturing, barcodeMode, cropEl, vidWrap, btnCap, video, cropFrac } from './camera.js';
 import { toast, flashInvRow } from './utils.js';
 
@@ -16,12 +16,14 @@ document.getElementById('btn-upload').addEventListener('click', () => fileInput.
 fileInput.addEventListener('change', async () => {
   if (!fileInput.files.length) return;
   const files = [...fileInput.files]; fileInput.value = '';
+  let unreadable = 0;
   for (const f of files) {
     try {
-      const [b64, thumb] = await Promise.all([fileToB64(f), fileToThumb(f)]);
+      const [b64, thumb] = await Promise.all([fileToScanB64(f), fileToThumb(f)]);
       captureQueue.push({ base64: b64, thumb });
-    } catch (e) { console.warn('Upload stage error:', e); }
+    } catch (e) { unreadable++; console.warn('Upload stage error:', e); }
   }
+  if (unreadable) toast(`${unreadable} file${unreadable > 1 ? 's' : ''} could not be read as an image`, 'err', 5000);
   renderQueue();
 });
 
@@ -147,32 +149,42 @@ async function processQueue() {
     showRevPanel(); setRevLoading(true);
     for (let i = 0; i < imageItems.length; i++) {
       setRevMsg(`Analyzing image ${i + 1} of ${imageItems.length}…`);
-      try {
-        const results = await callAI(imageItems[i].base64);
-        const wasEmpty = !cards.length;
-        results.forEach((d, j) => addCard({ ...d, condition: d.condition || 'good', status: 'in_collection', notes: '' }, null, imageItems[i].thumb, wasEmpty && i === 0 && j === 0));
-        if (results.length) renderCards();
-      } catch (e) { console.warn('Queue process (client):', e); }
+      let results = [];
+      try { results = await callAI(imageItems[i].base64); }
+      catch (e) { console.warn('Queue process (client):', e); }
+      const wasEmpty = !cards.length;
+      results.forEach((d, j) => addCard({ ...d, condition: d.condition || 'good', status: 'in_collection', notes: '' }, null, imageItems[i].thumb, wasEmpty && i === 0 && j === 0));
+      // A photo nothing was read from still gets a card, so it is not lost.
+      if (!results.length) addCard({ title: '', format: 'VHS', condition: 'good', status: 'in_collection', notes: '' }, null, imageItems[i].thumb, false, null, 'ready', 'No tapes could be read from this photo — add the title from the picture.');
+      renderCards();
     }
     setRevLoading(false);
-    if (!cards.length && !barcodeItems.length) showRevErr("Couldn't identify any tapes — try adjusting the crop box or improve lighting.");
     return;
   }
 
   let submitted = 0;
   const jobOpts = visionJobOptions();
+  const unsent = [];
+  let unsentWhy = '';
   for (const item of imageItems) {
+    if (unsentWhy) { unsent.push(item); continue; }
     try {
       const r = await fetch('/api/jobs', { method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ image: item.base64, thumb: item.thumb, ...jobOpts }) });
-      if (r.status === 401) { toast('Sign in to queue scans', 'err', 4000); break; }
+      if (r.status === 401) { unsentWhy = 'Sign in to queue scans'; unsent.push(item); continue; }
+      if (r.status === 429) { unsentWhy = 'Too many scans at once. Wait a minute'; unsent.push(item); continue; }
       if (r.ok) {
         const { id: uploadJobId } = await r.json();
         const card = { uid: nextUidSeq(), data: { format: 'VHS', condition: 'good', status: 'in_collection', notes: '' }, source: null, thumb: item.thumb, expanded: false, jobId: uploadJobId, srcJobId: uploadJobId, processingState: submitted === 0 && !barcodeItems.length ? 'processing' : 'queued', failReason: '', inflightSince: new Date().toISOString() };
         cards.push(card);
         submitted++;
-      }
-    } catch (e) { console.warn('Job submit error:', e); }
+      } else { unsent.push(item); }
+    } catch (e) { unsent.push(item); console.warn('Job submit error:', e); }
+  }
+  // Keep what the server did not take, so no photo is lost.
+  if (unsent.length) {
+    setCaptureQueue([...unsent, ...captureQueue]); renderQueue();
+    toast(`${unsentWhy || 'Upload failed'}: ${unsent.length} photo${unsent.length > 1 ? 's' : ''} kept in the queue`, 'err', 6000);
   }
   if (submitted) {
     showRevPanel();
@@ -275,7 +287,7 @@ async function pollReviewItems() {
     let changed = 0;
     for (const item of items) {
       if (seenJobIds.has(item.id) || seenJobIds.has(item.job_id)) continue;
-      const existing = cards.find(c => c.srcJobId === item.job_id && c.processingState === 'processing');
+      const existing = cards.find(c => c.srcJobId === item.job_id && (c.processingState === 'processing' || c.processingState === 'queued'));
       if (!existing && cards.some(c => c.jobId === item.id)) continue;
       const data = { ...((typeof item.data === 'object' ? item.data : {}) || {}), condition: item.data?.condition || 'good', status: item.data?.status || 'in_collection' };
       if (existing) {

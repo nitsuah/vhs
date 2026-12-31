@@ -28,4 +28,18 @@ function parseJsonObject(txt) {
   try { return JSON.parse(s); } catch { return null; }
 }
 
-module.exports = { parseJsonArray, parseJsonObject };
+// Tapes in a model reply: an array or a single object, keeping only entries
+// with a usable title (models also emit nulls, strings and numeric titles).
+function itemsFromAiText(txt) {
+  const clean = (list) => list
+    .filter((item) => item && typeof item === 'object' && item.title)
+    .map((item) => ({ ...item, title: String(item.title).trim() }))
+    .filter((item) => item.title);
+  const arr = parseJsonArray(txt);
+  const fromArr = clean(Array.isArray(arr) ? arr : []);
+  if (fromArr.length) return fromArr;
+  const obj = parseJsonObject(txt);
+  return obj ? clean([obj]) : [];
+}
+
+module.exports = { itemsFromAiText, parseJsonArray, parseJsonObject };

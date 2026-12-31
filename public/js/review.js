@@ -122,7 +122,7 @@ export function renderCards() {
           ${updateBadge}
           ${lookupBtn}
         </div>
-        ${fail && card.failReason ? `<div class="fail-reason">⚠ ${esc(card.failReason)}</div>` : ''}
+        ${card.failReason && (fail || !card.data.title) ? `<div class="fail-reason">⚠ ${esc(card.failReason)}</div>` : ''}
         ${stuck ? `<div class="fail-reason">⚠ Stuck — analyzing >10 min</div>` : ''}
         ${proc && card.data.title ? `<div style="font-size:10px;color:var(--text3);font-style:italic">Pre-filled — won't be overwritten</div>` : ''}
       </div></td>
