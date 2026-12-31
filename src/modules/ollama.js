@@ -1,6 +1,6 @@
 // ── OLLAMA SERVER-SIDE CALLER ─────────────────────────────────────────────────
 const { SCAN_PROMPT, OLLAMA, OLLAMA_MODEL } = require('./config');
-const { parseJsonArray } = require('./json-parser');
+const { itemsFromAiText } = require('./json-parser');
 
 // This is server-to-server traffic (the Node process reaching Ollama), never
 // the browser, so none of the CORS/Private-Network-Access restrictions that
@@ -39,7 +39,7 @@ async function callOllamaServer(base64, model = OLLAMA_MODEL) {
   });
   if (!res.ok) throw new Error(`Ollama HTTP ${res.status}`);
   const data = await res.json();
-  return parseJsonArray(data.response || '');
+  return itemsFromAiText(data.response || '');
 }
 
 async function pingOllama() {

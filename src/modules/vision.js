@@ -7,7 +7,7 @@
 const { pool } = require('./db');
 const { reserveUserUnit, releaseUserUnit } = require('./user-quota');
 const { callOllamaServer, pingOllama, resolveOllamaUrl } = require('./ollama');
-const { parseJsonArray, parseJsonObject } = require('./json-parser');
+const { itemsFromAiText } = require('./json-parser');
 const {
   SCAN_PROMPT,
   OLLAMA_MODEL,
@@ -75,14 +75,6 @@ function textFromAiResult(result) {
     try { return JSON.stringify(response); } catch { return ''; }
   }
   return '';
-}
-
-function itemsFromAiText(text) {
-  const arr = parseJsonArray(text).filter((item) => item && item.title);
-  if (arr.length) return arr;
-  const obj = parseJsonObject(text);
-  if (obj && obj.title) return [obj];
-  return [];
 }
 
 function usageFromAiResult(result) {

@@ -6,6 +6,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- Fix (photo scans): a photo with nothing readable now ends in a review card instead of spinning forever; several photos no longer produce duplicate or stuck cards; review cards say why a scan was not analysed (quota, AI failure, manual); an unreadable file no longer blocks the rest of an upload; large photos are scaled down, and photos the server refuses stay in the queue.
 - Security (dependencies): clear the `npm audit` findings by moving `ws` to 8.23.4, `js-yaml` 3.x to 3.15.3, `minimatch` to 11.0.31 and `glob` to 15.0.20 (a major bump, used only by jest here). No application code change.
 
 - Fix: escape the record id and condition fields in the table view rows (`public/js/modules/list-view.js`).

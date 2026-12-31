@@ -7,6 +7,8 @@ const { reviewItemId } = require('./ids');
 const { logActivity } = require('./activity-log');
 const { OMDB_API_KEY, MAX_RETRIES } = require('./config');
 
+const NO_TAPES_MESSAGE = 'No tapes could be read from this photo — add the title from the picture.';
+
 let workerBusy = false;
 let busySince = 0;
 // On Cloudflare a pass runs in ctx.waitUntil, which can be cut off (30 s
@@ -83,7 +85,9 @@ async function processJobs() {
         model: job.vision_model,
         userId: job.owner_id || null,
       });
-      if (result.deferred) {
+      const raw = result.items || [];
+      const message = result.deferred ? result.message : (!raw.length && NO_TAPES_MESSAGE);
+      if (message) {
         const ts = new Date().toISOString();
         await pool.query(
           'INSERT INTO review_items(id,job_id,data,thumb,source,status,fail_reason,created_at,owner_id) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)',
@@ -96,23 +100,21 @@ async function processJobs() {
               confidence: 'low',
               condition: 'good',
               status: 'in_collection',
-              notes: result.message,
+              notes: message,
               needs_manual_review: true,
             }),
             job.thumb,
             'scan',
             'pending',
-            result.message,
+            message,
             ts,
             job.owner_id || null,
           ]
         );
         await pool.query('DELETE FROM upload_jobs WHERE id=$1', [job.id]);
-        console.warn(`⚠ Job ${job.id} deferred (${result.deferred}): ${result.message}`);
+        console.warn(`⚠ Job ${job.id} deferred (${result.deferred || 'no_tapes'}): ${message}`);
         return;
       }
-
-      const raw = result.items || [];
 
       // Enrich each detected tape with OMDb
       const enriched = await Promise.all(raw.map(async (item) => {
