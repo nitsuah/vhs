@@ -6,6 +6,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- Security (dependencies): clear the `npm audit` findings by moving `ws` to 8.23.4, `js-yaml` 3.x to 3.15.3, `minimatch` to 11.0.31 and `glob` to 15.0.20 (a major bump, used only by jest here). No application code change.
+
 - Fix: escape the record id and condition fields in the table view rows (`public/js/modules/list-view.js`).
 - CI: the code scan skips the pages' canonical links, which load nothing.
 - CI: correct the Semgrep rule id on the migration-read suppression in `src/modules/db.js` so the scan stops reporting that line. No behaviour change.
