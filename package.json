@@ -31,10 +31,11 @@
     "wrangler": "^4.165.0"
   },
   "overrides": {
-    "ws": "^8.23.0",
+    "ws": "^8.23.4",
     "deepmerge": "4.1.2",
-    "minimatch": "^11.0.8",
-    "glob": "^14.0.6",
+    "minimatch": "^11.0.31",
+    "js-yaml@3": "^3.15.3",
+    "glob": "^15.0.20",
     "iconv-lite": "^0.6.3"
   },
   "allowScripts": {
