@@ -3,7 +3,7 @@ import { inventory, renderInv, updateCount, getSelectedIds } from './inventory.j
 import { dbAdd, nextId } from './db.js';
 import { findDup } from './utils.js';
 import { lookupBarcode, callAI, getLastLookupFailure, visionJobOptions, serverBackendForced, visionBackendLabel, checkVisionBackends } from './ai.js';
-import { addCard, addProposalCard, showRevPanel, renderCards, setRevLoading, setRevMsg, showRevErr, cards, _seenAdd, _seenDel, seenJobIds } from './review.js';
+import { addCard, addProposalCard, showRevPanel, renderCards, setRevLoading, setRevMsg, cards, _seenAdd, _seenDel, seenJobIds } from './review.js';
 import { captureQueue, setCaptureQueue, nextUidSeq } from './state.js';
 import { apiKey, localAiUrl, apiProvider, omdbKey, tmdbKey } from './state.js';
 import { fileToScanB64, fileToThumb } from './utils.js';
@@ -149,15 +149,16 @@ async function processQueue() {
     showRevPanel(); setRevLoading(true);
     for (let i = 0; i < imageItems.length; i++) {
       setRevMsg(`Analyzing image ${i + 1} of ${imageItems.length}…`);
-      try {
-        const results = await callAI(imageItems[i].base64);
-        const wasEmpty = !cards.length;
-        results.forEach((d, j) => addCard({ ...d, condition: d.condition || 'good', status: 'in_collection', notes: '' }, null, imageItems[i].thumb, wasEmpty && i === 0 && j === 0));
-        if (results.length) renderCards();
-      } catch (e) { console.warn('Queue process (client):', e); }
+      let results = [];
+      try { results = await callAI(imageItems[i].base64); }
+      catch (e) { console.warn('Queue process (client):', e); }
+      const wasEmpty = !cards.length;
+      results.forEach((d, j) => addCard({ ...d, condition: d.condition || 'good', status: 'in_collection', notes: '' }, null, imageItems[i].thumb, wasEmpty && i === 0 && j === 0));
+      // A photo nothing was read from still gets a card, so it is not lost.
+      if (!results.length) addCard({ title: '', format: 'VHS', condition: 'good', status: 'in_collection', notes: '' }, null, imageItems[i].thumb, false, null, 'ready', 'No tapes could be read from this photo — add the title from the picture.');
+      renderCards();
     }
     setRevLoading(false);
-    if (!cards.length && !barcodeItems.length) showRevErr("Couldn't identify any tapes — try adjusting the crop box or improve lighting.");
     return;
   }
 
